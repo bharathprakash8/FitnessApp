@@ -23,7 +23,9 @@ export const queryClient = new QueryClient({
       // Keep data around long enough to be saved for offline use (see persistOptions).
       gcTime: WEEK,
       retry: 1,
-      refetchOnWindowFocus: false,
+      // Ionic keeps pages alive: reload data older than staleTime when the app comes back to
+      // the front, or a trainer's flags / a client's targets stay as they were hours ago.
+      refetchOnWindowFocus: true,
     },
     mutations: {
       // Run saves even when the phone says it's offline: they fall back to the offline

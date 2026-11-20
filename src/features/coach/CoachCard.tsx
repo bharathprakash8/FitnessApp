@@ -10,11 +10,11 @@ import {
 } from '@ionic/react';
 import { chatbubblesOutline, sparkles } from 'ionicons/icons';
 
-import { todayIn } from '../../lib/dates';
 import type { Profile } from '../auth/roles';
 import { useAcceptCoachConsent, useCoachDay, useCoachLink } from './api';
 import './coach.css';
 import { useT } from '../../i18n/i18n';
+import { useToday } from '../../lib/clock';
 
 /**
  * Today: the AI coach's note and plan for today, and "Ask coach". For clients on the AI coach,
@@ -27,7 +27,8 @@ export function CoachCard({ profile }: { profile: Profile }) {
     ? t("{name}'s AI assistant", { name: assistantOf })
     : t('Your AI coach');
   const consented = Boolean(profile.coach_consent_at);
-  const day = useCoachDay(profile.id, todayIn(profile.timezone), coached && consented);
+  const today = useToday(profile.timezone);
+  const day = useCoachDay(profile.id, today, coached && consented);
   if (!coached) return null;
   if (!consented)
     return <CoachConsentCard profile={profile} label={label} assistantOf={assistantOf} />;

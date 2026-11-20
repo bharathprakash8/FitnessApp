@@ -18,7 +18,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 import { RefreshButton, SyncStatusBar } from '../../components/RefreshButton';
-import { formatDate, todayIn } from '../../lib/dates';
+import { formatDate } from '../../lib/dates';
 import { useAuth } from '../auth/useAuth';
 import { useExercises, useSelfWorkouts, useWorkoutLogs } from './api';
 import { ExerciseLogCard } from './ExerciseLogCard';
@@ -27,6 +27,7 @@ import type { Exercise, ExerciseSlot } from './model';
 import { RestTimer } from './RestTimer';
 import './workouts.css';
 import { useT } from '../../i18n/i18n';
+import { useToday } from '../../lib/clock';
 
 /** A quick-logged exercise has no saved prescription: suggest 3 sets with 60 s rest. */
 const quickSlot = (ex: Exercise): ExerciseSlot => ({
@@ -55,7 +56,7 @@ export function SelfWorkoutPage() {
   const [rest, setRest] = useState<{ seconds: number; at: number } | null>(null);
   const [picking, setPicking] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
-  const today = todayIn(profile?.timezone);
+  const today = useToday(profile?.timezone);
 
   const workout = quick ? null : workouts.data?.find((w) => w.id === id);
 

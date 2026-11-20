@@ -4,6 +4,7 @@ import { useAuth } from '../auth/useAuth';
 import { useLastSync } from './api';
 import { SOURCE_LABELS } from './model';
 import { useT } from '../../i18n/i18n';
+import { useClock } from '../../lib/clock';
 
 const STALE_HOURS = 36;
 
@@ -33,6 +34,7 @@ export function LastSync({ clientId, className }: { clientId: string; className?
   const t = useT();
   const { profile } = useAuth();
   const last = useLastSync(clientId);
+  useClock();
   if (last.isPending || last.isError) return null;
   const tz = profile?.timezone ?? 'Asia/Kolkata';
   if (!last.data) {

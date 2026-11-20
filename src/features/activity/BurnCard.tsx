@@ -10,7 +10,7 @@ import {
 } from '@ionic/react';
 import { useState } from 'react';
 
-import { ageFrom, todayIn } from '../../lib/dates';
+import { ageFrom } from '../../lib/dates';
 import { isAndroidApp, isIOSWeb } from '../../lib/platform';
 import type { Profile } from '../auth/roles';
 import { useLatestWeight } from '../profile/api';
@@ -22,6 +22,7 @@ import { SHORTCUT_RUN_URL } from './shortcut';
 import { LastSync } from './LastSync';
 import './activity.css';
 import { tr, useT } from '../../i18n/i18n';
+import { useToday } from '../../lib/clock';
 
 /**
  * Calories burnt for one day and the net balance against food eaten.
@@ -41,7 +42,7 @@ export function BurnCard({
 }) {
   const t = useT();
   const tz = client.timezone;
-  const today = todayIn(tz);
+  const today = useToday(tz);
   const activity = useActivityDay(client.id, day);
   const logs = useWorkoutLogs(client.id);
   const weight = useLatestWeight(client.id);

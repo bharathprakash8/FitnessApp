@@ -10,12 +10,13 @@ import {
 } from '@ionic/react';
 import { add, remove, water as waterIcon } from 'ionicons/icons';
 
-import { DEFAULT_TIMEZONE, todayIn } from '../../lib/dates';
+import { DEFAULT_TIMEZONE } from '../../lib/dates';
 import type { Profile } from '../auth/roles';
 import { currentTarget, useTargets } from '../targets/api';
 import { DEFAULT_WATER_ML, GLASS_ML, useSetWater, useWater } from './api';
 import './progress.css';
 import { plural, useT } from '../../i18n/i18n';
+import { useToday } from '../../lib/clock';
 
 /** 0 → "0 L", 250 → "0.25 L", 1500 → "1.5 L", 10000 → "10 L". */
 const litres = (ml: number) => `${Number((ml / 1000).toFixed(2))} L`;
@@ -24,7 +25,7 @@ const litres = (ml: number) => `${Number((ml / 1000).toFixed(2))} L`;
 export function WaterCard({ profile }: { profile: Profile }) {
   const t = useT();
   const tz = profile.timezone ?? DEFAULT_TIMEZONE;
-  const day = todayIn(tz);
+  const day = useToday(tz);
   const water = useWater(profile.id, day);
   const setWater = useSetWater(profile.id, day);
   const targets = useTargets(profile.id);

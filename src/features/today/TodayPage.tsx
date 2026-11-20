@@ -22,7 +22,7 @@ import { barbell, camera, chevronForward, flag, restaurant } from 'ionicons/icon
 import { RefreshButton, SyncStatusBar } from '../../components/RefreshButton';
 import { AppTabBar } from '../../components/AppTabBar';
 import { CLIENT_TABS } from '../../components/tabs';
-import { DEFAULT_TIMEZONE, todayIn } from '../../lib/dates';
+import { DEFAULT_TIMEZONE } from '../../lib/dates';
 import { BurnCard } from '../activity/BurnCard';
 import { useAuth } from '../auth/useAuth';
 import { useMealsOn } from '../food/api';
@@ -39,6 +39,7 @@ import { InstallCard } from './InstallCard';
 import { CoachCard } from '../coach/CoachCard';
 import './today.css';
 import { dateLocale, tr, useT } from '../../i18n/i18n';
+import { useToday } from '../../lib/clock';
 
 function greeting(timeZone = DEFAULT_TIMEZONE): string {
   const h = Number(
@@ -102,8 +103,9 @@ function TodayContent() {
   const { profile } = useAuth();
   const isTrainer = profile?.role === 'trainer';
   const tz = profile?.timezone ?? DEFAULT_TIMEZONE;
+  const today = useToday(tz);
   const targets = useTargets(profile?.id);
-  const meals = useMealsOn(profile?.id, todayIn(tz));
+  const meals = useMealsOn(profile?.id, today);
   const trainer = useMyTrainer(isTrainer ? undefined : profile?.id);
   const firstName = (profile?.full_name || '').split(' ')[0];
   const t = useT();
@@ -192,7 +194,7 @@ function TodayContent() {
             {profile && (
               <BurnCard
                 client={profile}
-                day={todayIn(tz)}
+                day={today}
                 eatenKcal={mealTotals(meals.data ?? []).calories}
                 editable
               />

@@ -32,7 +32,6 @@ import { add, flash } from 'ionicons/icons';
 import { RefreshButton, SyncStatusBar } from '../../components/RefreshButton';
 import { AppTabBar } from '../../components/AppTabBar';
 import { CLIENT_TABS } from '../../components/tabs';
-import { todayIn } from '../../lib/dates';
 import { useAuth } from '../auth/useAuth';
 import {
   selfWorkoutApi,
@@ -47,6 +46,7 @@ import { useCoachDay, useGuide } from '../coach/api';
 import { todaysWorkout } from './model';
 import './workouts.css';
 import { useT } from '../../i18n/i18n';
+import { useToday } from '../../lib/clock';
 
 /** Client: assigned plan, next workout and all plan days. */
 export function WorkoutsPage() {
@@ -55,7 +55,7 @@ export function WorkoutsPage() {
   const active = useActivePlan(profile?.id);
   const logs = useWorkoutLogs(profile?.id);
   const mine = useSelfWorkouts(profile?.id);
-  const today = todayIn(profile?.timezone);
+  const today = useToday(profile?.timezone);
 
   // Same pick as the Today screen: the coach's day for today if there is one, else the next
   // day in the plan.

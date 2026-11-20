@@ -1,8 +1,7 @@
 import { IonButton, IonCard, IonCardContent, IonIcon, IonSpinner } from '@ionic/react';
 import { chevronBack, chevronForward } from 'ionicons/icons';
-import { useState } from 'react';
 
-import { formatDate, todayIn } from '../../lib/dates';
+import { formatDate } from '../../lib/dates';
 import { BurnCard } from '../activity/BurnCard';
 import type { Profile } from '../auth/roles';
 import { useMealsOn } from '../food/api';
@@ -12,13 +11,14 @@ import { mealTotals, shiftDate } from '../food/model';
 import { currentTarget, useTargets } from '../targets/api';
 import '../food/food.css';
 import { useT } from '../../i18n/i18n';
+import { useFollowingDay, useToday } from '../../lib/clock';
 
 /** Trainer → client detail → Food: one day's meals (with photos while they exist). */
 export function ClientFoodTab({ client }: { client: Profile }) {
   const t = useT();
   const tz = client.timezone;
-  const today = todayIn(tz);
-  const [day, setDay] = useState(today);
+  const today = useToday(tz);
+  const [day, setDay] = useFollowingDay(today);
   const meals = useMealsOn(client.id, day);
   const targets = useTargets(client.id);
 

@@ -18,7 +18,7 @@ import {
 import { trashOutline } from 'ionicons/icons';
 import { useMemo, useState } from 'react';
 
-import { DEFAULT_TIMEZONE, formatDate, todayIn } from '../../lib/dates';
+import { DEFAULT_TIMEZONE, formatDate } from '../../lib/dates';
 import type { Profile } from '../auth/roles';
 import { currentTarget, useTargets } from '../targets/api';
 import { useWorkoutLogs } from '../workouts/api';
@@ -32,6 +32,7 @@ import {
 import { BarChart, LineChart } from './Charts';
 import './progress.css';
 import { useT } from '../../i18n/i18n';
+import { useToday } from '../../lib/clock';
 
 const addDays = (date: string, n: number) =>
   new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
@@ -44,7 +45,7 @@ const isoWeekday = (date: string) => {
 export function ProgressView({ person, editable }: { person: Profile; editable: boolean }) {
   const t = useT();
   const tz = person.timezone ?? DEFAULT_TIMEZONE;
-  const today = todayIn(tz);
+  const today = useToday(tz);
   const measurements = useMeasurements(person.id);
   const calories = useDailyCalories(person.id, today);
   const targets = useTargets(person.id);

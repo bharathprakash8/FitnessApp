@@ -13,7 +13,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { ageFrom, DEFAULT_TIMEZONE, todayIn } from '../../lib/dates';
+import { ageFrom, DEFAULT_TIMEZONE } from '../../lib/dates';
 import type { Profile } from '../auth/roles';
 import { BarChart } from '../progress/Charts';
 import { DEFAULT_WATER_ML, useMeasurements } from '../progress/api';
@@ -23,6 +23,7 @@ import { requestInsights, useSavedInsights, useStatsData, type Insights } from '
 import { computeStats, insightInput, type Stats } from './model';
 import './stats.css';
 import { plural, tr, useT } from '../../i18n/i18n';
+import { useToday } from '../../lib/clock';
 
 const PERIODS = [7, 30, 90] as const;
 const MEAL_NAMES: Record<string, string> = {
@@ -40,7 +41,7 @@ const n = (v: number) => v.toLocaleString('en-IN');
 export function StatsView({ person }: { person: Profile }) {
   const t = useT();
   const tz = person.timezone ?? DEFAULT_TIMEZONE;
-  const today = todayIn(tz);
+  const today = useToday(tz);
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>(30);
   const data = useStatsData(person.id, today, 90);
   const logs = useWorkoutLogs(person.id);

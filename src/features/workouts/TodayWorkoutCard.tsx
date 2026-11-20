@@ -7,13 +7,13 @@ import {
   IonCardTitle,
 } from '@ionic/react';
 
-import { todayIn } from '../../lib/dates';
 import type { Profile } from '../auth/roles';
 import { useCoachDay } from '../coach/api';
 import { useActivePlan, useWorkoutLogs } from './api';
 import { todaysWorkout } from './model';
 import './workouts.css';
 import { useT } from '../../i18n/i18n';
+import { useToday } from '../../lib/clock';
 
 /**
  * Today page: the next workout from the client's plan. The AI coach can choose today's day
@@ -21,7 +21,7 @@ import { useT } from '../../i18n/i18n';
  */
 export function TodayWorkoutCard({ profile }: { profile: Profile }) {
   const t = useT();
-  const today = todayIn(profile.timezone);
+  const today = useToday(profile.timezone);
   const active = useActivePlan(profile.id);
   const logs = useWorkoutLogs(profile.id);
   const coach = useCoachDay(profile.id, today, profile.role === 'client');

@@ -16,13 +16,14 @@ import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 import { RefreshButton, SyncStatusBar } from '../../components/RefreshButton';
-import { formatDate, todayIn } from '../../lib/dates';
+import { formatDate } from '../../lib/dates';
 import { useAuth } from '../auth/useAuth';
 import { useActivePlan, useWorkoutLogs } from './api';
 import { ExerciseLogCard } from './ExerciseLogCard';
 import { RestTimer } from './RestTimer';
 import './workouts.css';
 import { useT } from '../../i18n/i18n';
+import { useToday } from '../../lib/clock';
 
 /** Client: do one plan day – log each set, with last time's numbers as a guide. */
 export function WorkoutDayPage() {
@@ -35,7 +36,7 @@ export function WorkoutDayPage() {
   const [rest, setRest] = useState<{ seconds: number; at: number } | null>(null);
 
   const day = active.data?.plan.plan_days.find((d) => d.id === dayId);
-  const today = todayIn(profile?.timezone);
+  const today = useToday(profile?.timezone);
 
   return (
     <IonPage>

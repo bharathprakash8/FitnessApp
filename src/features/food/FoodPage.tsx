@@ -15,12 +15,11 @@ import {
   IonToolbar,
 } from '@ionic/react';
 import { camera, chevronBack, chevronForward, create, text } from 'ionicons/icons';
-import { useState } from 'react';
 
 import { RefreshButton, SyncStatusBar } from '../../components/RefreshButton';
 import { AppTabBar } from '../../components/AppTabBar';
 import { CLIENT_TABS } from '../../components/tabs';
-import { DEFAULT_TIMEZONE, formatDate, todayIn } from '../../lib/dates';
+import { DEFAULT_TIMEZONE, formatDate } from '../../lib/dates';
 import { useAuth } from '../auth/useAuth';
 import { currentTarget, useTargets } from '../targets/api';
 import { useMealsOn } from './api';
@@ -30,6 +29,7 @@ import { MealList } from './MealList';
 import { mealTotals, shiftDate } from './model';
 import './food.css';
 import { useT } from '../../i18n/i18n';
+import { useFollowingDay, useToday } from '../../lib/clock';
 
 /** Client: a day's meals, totals vs target, and the three ways to log food. */
 export function FoodPage() {
@@ -38,8 +38,8 @@ export function FoodPage() {
   const ideas = useMealPlans(profile?.role === 'client' ? profile.id : undefined);
   const sharedIdeas = ideas.data?.find((p) => p.status === 'shared');
   const tz = profile?.timezone ?? DEFAULT_TIMEZONE;
-  const today = todayIn(tz);
-  const [day, setDay] = useState(today);
+  const today = useToday(tz);
+  const [day, setDay] = useFollowingDay(today);
   const meals = useMealsOn(profile?.id, day);
   const targets = useTargets(profile?.id);
 
