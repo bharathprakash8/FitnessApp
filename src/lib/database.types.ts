@@ -572,7 +572,10 @@ export type Database = {
           log_type: string
           muscle_group: string | null
           name: string
+          place: string
+          primary_muscles: string[]
           safety_tags: string[]
+          secondary_muscles: string[]
           trainer_id: string | null
         }
         Insert: {
@@ -585,7 +588,10 @@ export type Database = {
           log_type?: string
           muscle_group?: string | null
           name: string
+          place?: string
+          primary_muscles?: string[]
           safety_tags?: string[]
+          secondary_muscles?: string[]
           trainer_id?: string | null
         }
         Update: {
@@ -598,7 +604,10 @@ export type Database = {
           log_type?: string
           muscle_group?: string | null
           name?: string
+          place?: string
+          primary_muscles?: string[]
           safety_tags?: string[]
+          secondary_muscles?: string[]
           trainer_id?: string | null
         }
         Relationships: [
@@ -935,6 +944,7 @@ export type Database = {
           assigned_by: string | null
           client_id: string
           created_at: string
+          end_date: string | null
           id: string
           is_active: boolean
           plan_id: string
@@ -944,6 +954,7 @@ export type Database = {
           assigned_by?: string | null
           client_id: string
           created_at?: string
+          end_date?: string | null
           id?: string
           is_active?: boolean
           plan_id: string
@@ -953,6 +964,7 @@ export type Database = {
           assigned_by?: string | null
           client_id?: string
           created_at?: string
+          end_date?: string | null
           id?: string
           is_active?: boolean
           plan_id?: string
@@ -988,21 +1000,27 @@ export type Database = {
           day_index: number
           id: string
           plan_id: string
+          template_id: string | null
           title: string
+          weekday: number | null
         }
         Insert: {
           created_at?: string
           day_index: number
           id?: string
           plan_id: string
+          template_id?: string | null
           title: string
+          weekday?: number | null
         }
         Update: {
           created_at?: string
           day_index?: number
           id?: string
           plan_id?: string
+          template_id?: string | null
           title?: string
+          weekday?: number | null
         }
         Relationships: [
           {
@@ -1010,6 +1028,13 @@ export type Database = {
             columns: ["plan_id"]
             isOneToOne: false
             referencedRelation: "workout_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_days_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "workout_templates"
             referencedColumns: ["id"]
           },
         ]
@@ -1098,6 +1123,8 @@ export type Database = {
           role: string
           sex: string | null
           timezone: string
+          training_mode: string | null
+          training_place: string | null
         }
         Insert: {
           ai_auto_apply?: boolean
@@ -1131,6 +1158,8 @@ export type Database = {
           role?: string
           sex?: string | null
           timezone?: string
+          training_mode?: string | null
+          training_place?: string | null
         }
         Update: {
           ai_auto_apply?: boolean
@@ -1164,6 +1193,8 @@ export type Database = {
           role?: string
           sex?: string | null
           timezone?: string
+          training_mode?: string | null
+          training_place?: string | null
         }
         Relationships: []
       }
@@ -1728,6 +1759,83 @@ export type Database = {
           },
         ]
       }
+      week_plan_days: {
+        Row: {
+          created_at: string
+          id: string
+          sort_order: number
+          template_id: string
+          week_plan_id: string
+          weekday: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          sort_order?: number
+          template_id: string
+          week_plan_id: string
+          weekday: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          sort_order?: number
+          template_id?: string
+          week_plan_id?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "week_plan_days_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "workout_templates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "week_plan_days_week_plan_id_fkey"
+            columns: ["week_plan_id"]
+            isOneToOne: false
+            referencedRelation: "week_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      week_plans: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          trainer_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          trainer_id?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          trainer_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "week_plans_trainer_id_fkey"
+            columns: ["trainer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       weekly_summaries: {
         Row: {
           client_id: string
@@ -1870,32 +1978,141 @@ export type Database = {
       }
       workout_plans: {
         Row: {
+          client_id: string | null
           created_at: string
           description: string | null
           id: string
           name: string
           trainer_id: string
           updated_at: string
+          week_plan_id: string | null
         }
         Insert: {
+          client_id?: string | null
           created_at?: string
           description?: string | null
           id?: string
           name: string
           trainer_id: string
           updated_at?: string
+          week_plan_id?: string | null
         }
         Update: {
+          client_id?: string | null
           created_at?: string
           description?: string | null
           id?: string
           name?: string
           trainer_id?: string
           updated_at?: string
+          week_plan_id?: string | null
         }
         Relationships: [
           {
+            foreignKeyName: "workout_plans_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "workout_plans_trainer_id_fkey"
+            columns: ["trainer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workout_plans_week_plan_id_fkey"
+            columns: ["week_plan_id"]
+            isOneToOne: false
+            referencedRelation: "week_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workout_template_exercises: {
+        Row: {
+          created_at: string
+          exercise_id: string
+          id: string
+          notes: string | null
+          reps: string | null
+          rest_seconds: number
+          sets: number
+          sort_order: number
+          template_id: string
+        }
+        Insert: {
+          created_at?: string
+          exercise_id: string
+          id?: string
+          notes?: string | null
+          reps?: string | null
+          rest_seconds?: number
+          sets?: number
+          sort_order?: number
+          template_id: string
+        }
+        Update: {
+          created_at?: string
+          exercise_id?: string
+          id?: string
+          notes?: string | null
+          reps?: string | null
+          rest_seconds?: number
+          sets?: number
+          sort_order?: number
+          template_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_template_exercises_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "exercises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workout_template_exercises_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "workout_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workout_templates: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          place: string
+          trainer_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          place?: string
+          trainer_id?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          place?: string
+          trainer_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_templates_trainer_id_fkey"
             columns: ["trainer_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -1912,6 +2129,15 @@ export type Database = {
       admin_user_diagnostics: { Args: { uid: string }; Returns: Json }
       app_role: { Args: never; Returns: string }
       app_update_info: { Args: never; Returns: Json }
+      assign_week_plan: {
+        Args: {
+          p_clients: string[]
+          p_start: string
+          p_week: string
+          p_weeks?: number
+        }
+        Returns: number
+      }
       bump_ai_usage: {
         Args: { day: string; feat: string; uid: string }
         Returns: number
@@ -1925,6 +2151,7 @@ export type Database = {
       is_admin: { Args: never; Returns: boolean }
       is_session_attendee: { Args: { s: string }; Returns: boolean }
       is_trainer_of: { Args: { client: string }; Returns: boolean }
+      muscle_keys: { Args: never; Returns: string[] }
       my_google_connection: { Args: never; Returns: string }
       my_trainer: { Args: never; Returns: string }
       old_meal_photos: {
@@ -1957,6 +2184,10 @@ export type Database = {
         Args: { p_code: number; p_name: string; p_notes: string }
         Returns: undefined
       }
+      set_training_setup: {
+        Args: { p_client: string; p_mode: string; p_place: string }
+        Returns: undefined
+      }
       start_ai_target: {
         Args: never
         Returns: {
@@ -1978,6 +2209,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      template_owner: { Args: { t: string }; Returns: string }
       touch_client_info: {
         Args: { app_version: string; device: string; platform: string }
         Returns: undefined
@@ -1999,6 +2231,7 @@ export type Database = {
       }
       try_uuid: { Args: { t: string }; Returns: string }
       user_has_data: { Args: { uid: string }; Returns: boolean }
+      week_plan_owner: { Args: { w: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never

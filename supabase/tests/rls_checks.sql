@@ -1402,6 +1402,115 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
+-- Workouts and weekly plans (29 Nov 2026)
+--   T1 builds a workout and a weekly plan and gives C1 their own copy.
+-- ---------------------------------------------------------------------------
+reset role;
+update public.trainer_clients set trainer_id = '00000000-0000-4000-a000-0000000000f1'
+where client_id = '00000000-0000-4000-a000-0000000000c1';
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-0000000000f1","role":"authenticated"}', true);
+do $$
+declare
+  tpl uuid;
+  wk uuid;
+  n int;
+begin
+  insert into public.workout_templates (trainer_id, name) values ((select auth.uid()), 'RLS push day')
+  returning id into tpl;
+  insert into public.workout_template_exercises (template_id, exercise_id, sets, reps)
+  select tpl, id, 3, '10' from public.exercises where trainer_id is null and name = 'Push-up';
+  insert into public.week_plans (trainer_id, name) values ((select auth.uid()), 'RLS week')
+  returning id into wk;
+  insert into public.week_plan_days (week_plan_id, weekday, template_id) values (wk, 1, tpl), (wk, 4, tpl);
+
+  n := public.assign_week_plan(wk, array['00000000-0000-4000-a000-0000000000c1']::uuid[], current_date, 4);
+  if n <> 1 then raise exception 'FAIL: trainer could not assign a weekly plan'; end if;
+  if (select count(*) from public.plan_days pd join public.workout_plans p on p.id = pd.plan_id
+      where p.client_id = '00000000-0000-4000-a000-0000000000c1' and pd.weekday in (1, 4)) <> 2 then
+    raise exception 'FAIL: client copy does not have the two weekdays';
+  end if;
+  if (select count(*) from public.plan_assignments
+      where client_id = '00000000-0000-4000-a000-0000000000c1' and is_active
+        and end_date = current_date + 27) <> 1 then
+    raise exception 'FAIL: weekly plan assignment missing or wrong end date';
+  end if;
+
+  begin
+    perform public.assign_week_plan(wk, array['00000000-0000-4000-a000-0000000000c2']::uuid[], current_date);
+    raise exception 'FAIL: trainer assigned a weekly plan to another trainer''s client';
+  exception when insufficient_privilege then null;
+  end;
+
+  perform public.set_training_setup('00000000-0000-4000-a000-0000000000c1', 'in_person', 'home');
+  begin
+    perform public.set_training_setup('00000000-0000-4000-a000-0000000000c2', 'online', 'gym');
+    raise exception 'FAIL: trainer set the training setup of another trainer''s client';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- C1 sees their copy but not T1's workout library, and cannot assign plans.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-0000000000c1","role":"authenticated"}', true);
+do $$
+begin
+  if (select count(*) from public.workout_plans where client_id = (select auth.uid())) <> 1 then
+    raise exception 'FAIL: client cannot read their own weekly plan copy';
+  end if;
+  if (select count(*) from public.plan_exercises pe join public.plan_days pd on pd.id = pe.plan_day_id
+      join public.workout_plans p on p.id = pd.plan_id where p.client_id = (select auth.uid())) <> 2 then
+    raise exception 'FAIL: client cannot read the exercises of their copy';
+  end if;
+  if (select count(*) from public.workout_templates) + (select count(*) from public.week_plans)
+     + (select count(*) from public.week_plan_days) + (select count(*) from public.workout_template_exercises) <> 0 then
+    raise exception 'FAIL: client can read a trainer''s workout library';
+  end if;
+  if (select training_place from public.profiles where id = (select auth.uid())) <> 'home' then
+    raise exception 'FAIL: trainer''s training setup did not reach the client';
+  end if;
+  begin
+    perform public.assign_week_plan((select id from public.week_plans limit 1), array[(select auth.uid())], current_date);
+    raise exception 'FAIL: client assigned a weekly plan';
+  exception when insufficient_privilege or no_data_found then null;
+  end;
+  begin
+    perform public.set_training_setup('00000000-0000-4000-a000-0000000000c2', 'online', 'gym');
+    raise exception 'FAIL: client set another person''s training setup';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- T2 sees nothing of T1's library or C1's copy …
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-0000000000f2","role":"authenticated"}', true);
+do $$
+begin
+  if (select count(*) from public.workout_templates) + (select count(*) from public.week_plans) <> 0 then
+    raise exception 'FAIL: trainer T2 can read T1''s workout library';
+  end if;
+  if (select count(*) from public.workout_plans where client_id = '00000000-0000-4000-a000-0000000000c1') <> 0 then
+    raise exception 'FAIL: trainer T2 can read C1''s weekly plan';
+  end if;
+end $$;
+
+-- … until the admin moves C1 to T2: then T2 can read and change C1's copy.
+reset role;
+update public.trainer_clients set trainer_id = '00000000-0000-4000-a000-0000000000f2'
+where client_id = '00000000-0000-4000-a000-0000000000c1';
+set local role authenticated;
+do $$
+declare n int;
+begin
+  if (select count(*) from public.plan_days pd join public.workout_plans p on p.id = pd.plan_id
+      where p.client_id = '00000000-0000-4000-a000-0000000000c1') <> 2 then
+    raise exception 'FAIL: new trainer cannot read the moved client''s weekly plan';
+  end if;
+  update public.plan_days set title = 'Moved'
+  where plan_id in (select id from public.workout_plans where client_id = '00000000-0000-4000-a000-0000000000c1');
+  get diagnostics n = row_count;
+  if n <> 2 then raise exception 'FAIL: new trainer cannot change the moved client''s weekly plan'; end if;
+end $$;
+
+-- ---------------------------------------------------------------------------
 -- Anonymous (not signed in)
 -- ---------------------------------------------------------------------------
 reset role;
