@@ -26,13 +26,34 @@ export function TodayWorkoutCard({ profile }: { profile: Profile }) {
   const logs = useWorkoutLogs(profile.id);
   const coach = useCoachDay(profile.id, today, profile.role === 'client');
   if (active.isPending || logs.isPending || !active.data) return null;
-  const { rest, next } = todaysWorkout(
-    active.data.plan.plan_days,
+  const { assignment, plan } = active.data;
+  if (assignment.end_date && assignment.end_date < today) return null;
+  const { rest, next, catchUp } = todaysWorkout(
+    plan.plan_days,
     logs.data ?? [],
     today,
     coach.data?.plan,
+    assignment,
   );
-  if (rest || !next || next.day.plan_exercises.length === 0) return null;
+  if (rest) return null;
+  // Nothing planned today (weekly plan): offer a workout missed earlier this week.
+  if (!next && catchUp.length) {
+    const day = catchUp[0]!;
+    return (
+      <IonCard className="workout-card">
+        <IonCardHeader>
+          <IonCardSubtitle>{t('Missed this week – do it today?')}</IonCardSubtitle>
+          <IonCardTitle>{day.title}</IonCardTitle>
+        </IonCardHeader>
+        <IonCardContent>
+          <IonButton expand="block" fill="outline" routerLink={`/workouts/day/${day.id}`}>
+            {t('Start workout')}
+          </IonButton>
+        </IonCardContent>
+      </IonCard>
+    );
+  }
+  if (!next || next.day.plan_exercises.length === 0) return null;
 
   return (
     <IonCard className="workout-card">

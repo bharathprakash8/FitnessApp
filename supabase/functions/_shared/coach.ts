@@ -218,12 +218,14 @@ export async function currentTarget(db: SupabaseClient, clientId: string, day: s
   } | null;
 }
 
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
 /** The person's active plan with its days and each day's exercises (name + safety tags). */
 export async function activePlan(db: SupabaseClient, clientId: string) {
   const { data } = await db
     .from('plan_assignments')
     .select(
-      'plan_id, start_date, workout_plans(id, name, trainer_id, plan_days(id, day_index, title, plan_exercises(sort_order, sets, reps, exercises(name, log_type, safety_tags))))',
+      'plan_id, start_date, end_date, workout_plans(id, name, trainer_id, plan_days(id, day_index, weekday, title, plan_exercises(sort_order, sets, reps, exercises(name, log_type, safety_tags))))',
     )
     .eq('client_id', clientId)
     .eq('is_active', true)
@@ -231,16 +233,24 @@ export async function activePlan(db: SupabaseClient, clientId: string) {
   // deno-lint-ignore no-explicit-any
   const plan = (data as any)?.workout_plans;
   if (!plan) return null;
+  // deno-lint-ignore no-explicit-any
+  const rawDays = (plan.plan_days ?? []) as any[];
+  // Weekly plans (29 Nov 2026): each day has a weekday (1 = Monday); older plans rotate.
+  const weekly = rawDays.some((d) => d.weekday != null);
   return {
     id: plan.id as string,
     name: plan.name as string,
     trainer_id: plan.trainer_id as string,
-    // deno-lint-ignore no-explicit-any
-    days: ((plan.plan_days ?? []) as any[])
-      .sort((a, b) => a.day_index - b.day_index)
+    weekly,
+    start_date: (data as { start_date?: string })?.start_date ?? null,
+    end_date: (data as { end_date?: string | null })?.end_date ?? null,
+    days: rawDays
+      .sort((a, b) => (a.weekday ?? 0) - (b.weekday ?? 0) || a.day_index - b.day_index)
       .map((d) => ({
         id: d.id as string,
-        title: d.title as string,
+        weekday: (d.weekday ?? null) as number | null,
+        // The weekday goes into the title so the AI coach sees which day each workout is for.
+        title: d.weekday ? `${WEEKDAYS[d.weekday - 1]} – ${d.title}` : (d.title as string),
         // deno-lint-ignore no-explicit-any
         exercises: ((d.plan_exercises ?? []) as any[])
           .sort((a, b) => a.sort_order - b.sort_order)

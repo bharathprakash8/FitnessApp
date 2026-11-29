@@ -39,7 +39,9 @@ import { TrainerClientsPage } from './features/trainer/TrainerClientsPage';
 import { ExerciseLibraryPage } from './features/workouts/ExerciseLibraryPage';
 import { MyWorkoutEditorPage } from './features/workouts/MyWorkoutEditorPage';
 import { PlanEditorPage } from './features/workouts/PlanEditorPage';
-import { PlansPage } from './features/workouts/PlansPage';
+import { TrainerWorkoutsPage } from './features/workouts/TrainerWorkoutsPage';
+import { WeekPlanEditorPage } from './features/workouts/WeekPlanEditorPage';
+import { WorkoutTemplateEditorPage } from './features/workouts/WorkoutTemplateEditorPage';
 import { SelfWorkoutPage } from './features/workouts/SelfWorkoutPage';
 import { WorkoutDayPage } from './features/workouts/WorkoutDayPage';
 import { WorkoutHistoryPage } from './features/workouts/WorkoutHistoryPage';
@@ -61,6 +63,8 @@ const KNOWN_PATHS = [
   '/trainer/clients/:id/log',
   '/trainer/plans',
   '/trainer/plans/:id',
+  '/trainer/workouts/:id',
+  '/trainer/weeks/:id',
   '/trainer/exercises',
   '/trainer/me',
   '/trainer/assistant',
@@ -142,8 +146,16 @@ export function App() {
               path="/trainer/clients/:id/log"
               element={guarded('trainer', <LogClientWorkoutPage />)}
             />
-            <Route path="/trainer/plans" element={guarded('trainer', <PlansPage />)} />
+            <Route path="/trainer/plans" element={guarded('trainer', <TrainerWorkoutsPage />)} />
             <Route path="/trainer/plans/:id" element={guarded('trainer', <PlanEditorPage />)} />
+            <Route
+              path="/trainer/workouts/:id"
+              element={guarded('trainer', <WorkoutTemplateEditorPage />)}
+            />
+            <Route
+              path="/trainer/weeks/:id"
+              element={guarded('trainer', <WeekPlanEditorPage />)}
+            />
             <Route
               path="/trainer/exercises"
               element={guarded('trainer', <ExerciseLibraryPage />)}

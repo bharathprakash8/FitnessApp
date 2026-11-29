@@ -128,3 +128,52 @@
   color: var(--fc-ink, inherit);
   line-height: 1.4;
 }
+
+/* Weekly plan builder: one row per weekday */
+.week-days {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--fc-border);
+  border-radius: 12px;
+  background: var(--fc-card);
+  overflow: hidden;
+}
+
+.week-day-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px 6px 12px;
+  min-height: 48px;
+}
+
+.week-day-row + .week-day-row {
+  border-top: 1px solid var(--fc-border);
+}
+
+.week-day-name {
+  width: 5.6rem;
+  flex: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.week-day-items {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.week-chip {
+  margin: 2px;
+  max-width: 100%;
+}
+
+.week-chip ion-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

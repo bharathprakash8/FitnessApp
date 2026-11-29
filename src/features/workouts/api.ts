@@ -18,6 +18,7 @@ import {
   type PlanFull,
   type SelfWorkoutFull,
   type WorkoutPlan,
+  type WorkoutTemplateFull,
   sortSelfWorkout,
 } from './model';
 
@@ -100,6 +101,8 @@ export function useMyPlans(trainerId: string | undefined) {
         .from('workout_plans')
         .select('*, plan_days(id), plan_assignments(id, is_active)')
         .eq('trainer_id', trainerId!)
+        // Clients' own copies of weekly plans are not part of the library.
+        .is('client_id', null)
         .order('updated_at', { ascending: false });
       if (error) throw error;
       return data.map(({ plan_days, plan_assignments, ...p }) => ({
@@ -161,8 +164,47 @@ export const planApi = {
   update: async (id: string, fields: TablesUpdate<'workout_plans'>) =>
     check(await supabase.from('workout_plans').update(fields).eq('id', id)),
   remove: async (id: string) => check(await supabase.from('workout_plans').delete().eq('id', id)),
-  addDay: async (planId: string, dayIndex: number, title: string) =>
-    check(await supabase.from('plan_days').insert({ plan_id: planId, day_index: dayIndex, title })),
+  addDay: async (planId: string, dayIndex: number, title: string, weekday: number | null = null) =>
+    check(
+      await supabase
+        .from('plan_days')
+        .insert({ plan_id: planId, day_index: dayIndex, title, weekday }),
+    ),
+  /** Add a weekday to a client's weekly plan with a copy of a library workout's exercises. */
+  async addDayFromTemplate(
+    planId: string,
+    dayIndex: number,
+    weekday: number,
+    template: WorkoutTemplateFull,
+  ): Promise<void> {
+    const { data, error } = await supabase
+      .from('plan_days')
+      .insert({
+        plan_id: planId,
+        day_index: dayIndex,
+        title: template.name.slice(0, 60),
+        weekday,
+        template_id: template.id,
+      })
+      .select('id')
+      .single();
+    if (error) throw error;
+    if (template.workout_template_exercises.length) {
+      check(
+        await supabase.from('plan_exercises').insert(
+          template.workout_template_exercises.map((x) => ({
+            plan_day_id: data.id,
+            exercise_id: x.exercise_id,
+            sort_order: x.sort_order,
+            sets: x.sets,
+            reps: x.reps,
+            rest_seconds: x.rest_seconds,
+            notes: x.notes,
+          })),
+        ),
+      );
+    }
+  },
   updateDay: async (id: string, fields: TablesUpdate<'plan_days'>) =>
     check(await supabase.from('plan_days').update(fields).eq('id', id)),
   removeDay: async (id: string) => check(await supabase.from('plan_days').delete().eq('id', id)),
@@ -333,7 +375,7 @@ function useWorkoutLogsFromServer(clientId: string | undefined) {
     queryFn: async (): Promise<LogWithExercise[]> => {
       const { data, error } = await supabase
         .from('workout_logs')
-        .select('*, exercises(id, name, log_type, muscle_group)')
+        .select('*, exercises(id, name, log_type, muscle_group, primary_muscles, secondary_muscles)')
         .eq('client_id', clientId!)
         .order('performed_on', { ascending: false })
         .order('created_at', { ascending: false })

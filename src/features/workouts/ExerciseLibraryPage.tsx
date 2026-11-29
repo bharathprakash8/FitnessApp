@@ -31,6 +31,7 @@ import { useAuth } from '../auth/useAuth';
 import { useArchiveExercise, useExercises, useSaveExercise } from './api';
 import { ExerciseForm, type ExerciseInput } from './ExerciseForm';
 import type { Exercise } from './model';
+import { muscleNames } from './muscles';
 import './workouts.css';
 import { useT } from '../../i18n/i18n';
 
@@ -62,7 +63,9 @@ export function ExerciseLibraryPage() {
       (filter === 'all' ||
         (filter === 'shared' ? ex.trainer_id === null : ex.trainer_id === profile?.id)) &&
       (!term ||
-        [ex.name, ex.muscle_group, ex.equipment].some((v) => v?.toLowerCase().includes(term))),
+        [ex.name, ex.muscle_group, ex.equipment, muscleNames(ex.primary_muscles)].some((v) =>
+          v?.toLowerCase().includes(term),
+        )),
   );
 
   async function submit(input: ExerciseInput) {
@@ -155,10 +158,19 @@ export function ExerciseLibraryPage() {
           <IonList>
             {shown.map((ex) => (
               <IonItem key={ex.id} button detail onClick={() => setEditing(ex)}>
-                <IonLabel>
+                <IonLabel className="ion-text-wrap">
                   <h2>{ex.name}</h2>
-                  <p>{[ex.muscle_group, ex.equipment].filter(Boolean).join(' · ')}</p>
+                  <p>
+                    {[muscleNames(ex.primary_muscles, t) || ex.muscle_group, ex.equipment]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
                 </IonLabel>
+                {ex.place === 'gym' && (
+                  <IonBadge slot="end" color="light">
+                    {t('Gym')}
+                  </IonBadge>
+                )}
                 {ex.trainer_id !== null && (
                   <IonBadge slot="end" color={ex.trainer_id === profile?.id ? 'primary' : 'medium'}>
                     {ex.trainer_id === profile?.id ? t('Mine') : t('Trainer')}
@@ -223,6 +235,20 @@ export function ExerciseDetails({ exercise }: { exercise: Exercise }) {
     <div className="workout-page">
       <p className="workout-muted">
         {[exercise.muscle_group, exercise.equipment].filter(Boolean).join(' · ')}
+      </p>
+      {exercise.primary_muscles.length > 0 && (
+        <p className="workout-muted">
+          {t('Main muscles')}: {muscleNames(exercise.primary_muscles, t)}
+          {exercise.secondary_muscles.length > 0 &&
+            ` · ${t('helpers')}: ${muscleNames(exercise.secondary_muscles, t)}`}
+        </p>
+      )}
+      <p className="workout-muted">
+        {exercise.place === 'gym'
+          ? t('Gym only')
+          : exercise.place === 'home'
+            ? t('Home')
+            : t('Gym or home')}
       </p>
       {exercise.cues && <p className="workout-cues">{exercise.cues}</p>}
       {exercise.demo_url && (

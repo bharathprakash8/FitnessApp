@@ -30,8 +30,11 @@ export function PlanExerciseEditor({
   onRemove,
   onClose,
   forSelf = false,
+  removeLabel,
 }: {
   item: ExerciseSlot | null;
+  /** Text of the remove button (default: "Remove from this day"). */
+  removeLabel?: string;
   /** Wording for a person's own workout instead of a trainer's plan. */
   forSelf?: boolean;
   busy: boolean;
@@ -57,6 +60,7 @@ export function PlanExerciseEditor({
             item={item}
             busy={busy}
             forSelf={forSelf}
+            removeLabel={removeLabel}
             onSave={onSave}
             onRemove={onRemove}
           />
@@ -70,12 +74,14 @@ function Fields({
   item,
   busy,
   forSelf,
+  removeLabel,
   onSave,
   onRemove,
 }: {
   item: ExerciseSlot;
   busy: boolean;
   forSelf: boolean;
+  removeLabel?: string;
   onSave: (fields: PlanExerciseFields) => void;
   onRemove: () => void;
 }) {
@@ -145,7 +151,7 @@ function Fields({
         {busy ? t('Saving…') : t('Save')}
       </IonButton>
       <IonButton expand="block" fill="clear" color="danger" disabled={busy} onClick={onRemove}>
-        {forSelf ? t('Remove from this workout') : t('Remove from this day')}
+        {removeLabel ?? (forSelf ? t('Remove from this workout') : t('Remove from this day'))}
       </IonButton>
     </div>
   );

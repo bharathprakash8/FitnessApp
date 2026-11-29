@@ -11,8 +11,19 @@ export type PlanDayFull = Tables<'plan_days'> & { plan_exercises: PlanExerciseFu
 export type PlanFull = WorkoutPlan & { plan_days: PlanDayFull[] };
 
 export type LogWithExercise = WorkoutLog & {
-  exercises: Pick<Exercise, 'id' | 'name' | 'log_type' | 'muscle_group'>;
+  exercises: Pick<Exercise, 'id' | 'name' | 'log_type' | 'muscle_group'> &
+    Partial<Pick<Exercise, 'primary_muscles' | 'secondary_muscles'>>;
 };
+
+export type WorkoutTemplate = Tables<'workout_templates'>;
+export type TemplateExerciseFull = Tables<'workout_template_exercises'> & { exercises: Exercise };
+export type WorkoutTemplateFull = WorkoutTemplate & {
+  workout_template_exercises: TemplateExerciseFull[];
+};
+export type WeekPlan = Tables<'week_plans'>;
+export type WeekPlanDayFull = Tables<'week_plan_days'> & { workout_templates: WorkoutTemplateFull };
+export type WeekPlanFull = WeekPlan & { week_plan_days: WeekPlanDayFull[] };
+export type Place = 'gym' | 'home' | 'both';
 
 /** Days and their exercises in display order. */
 export function sortPlan(plan: PlanFull): PlanFull {
@@ -79,31 +90,167 @@ export function nextDay(
   return { day: days[(idx + 1) % days.length]!, inProgress: false };
 }
 
+// ---------------------------------------------------------------------------
+// Weekly plans: plan days with a weekday (1 = Monday … 7 = Sunday). Plans whose days have
+// no weekday are the older rotating plans.
+// ---------------------------------------------------------------------------
+
+export const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
+export const WEEKDAY_SHORT = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
+export const WEEKDAY_LONG = [
+  '',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+] as const;
+
+/** 'YYYY-MM-DD' plus n days. */
+export function addDays(date: string, n: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** 1 = Monday … 7 = Sunday. */
+export function weekdayOf(date: string): number {
+  const d = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return d === 0 ? 7 : d;
+}
+
+/** Monday of the week that contains `date`. */
+export const weekStart = (date: string) => addDays(date, 1 - weekdayOf(date));
+
+export const isWeeklyPlan = (plan: { plan_days: { weekday: number | null }[] }) =>
+  plan.plan_days.some((d) => d.weekday != null);
+
+/** Dates a plan runs (assignment start/end); either may be missing. */
+export interface PlanWindow {
+  start_date: string;
+  end_date: string | null;
+}
+
+const inWindow = (date: string, w?: PlanWindow | null) =>
+  !w || (date >= w.start_date && (!w.end_date || date <= w.end_date));
+
+type LogRef = Pick<WorkoutLog, 'plan_day_id' | 'performed_on' | 'created_at'>;
+
+/** Plan days done in the week starting `monday` (on any day of that week – catching up counts). */
+export function doneInWeek(logs: LogRef[], monday: string): Set<string> {
+  const sunday = addDays(monday, 6);
+  const done = new Set<string>();
+  for (const l of logs) {
+    if (l.plan_day_id && l.performed_on >= monday && l.performed_on <= sunday) done.add(l.plan_day_id);
+  }
+  return done;
+}
+
+export type DayStatus = 'done' | 'today' | 'missed' | 'upcoming' | 'rest' | 'off';
+
+export interface WeekDay {
+  date: string;
+  weekday: number;
+  days: PlanDayFull[];
+  status: DayStatus;
+}
+
+/** Mon..Sun of the week with `monday`, each with its workouts and how it went. */
+export function weekView(
+  plan: PlanFull,
+  logs: LogRef[],
+  monday: string,
+  today: string,
+  window?: PlanWindow | null,
+): WeekDay[] {
+  const done = doneInWeek(logs, monday);
+  return WEEKDAYS.map((wd) => {
+    const date = addDays(monday, wd - 1);
+    const days = plan.plan_days.filter((d) => d.weekday === wd);
+    let status: DayStatus;
+    if (!days.length) status = 'rest';
+    else if (!inWindow(date, window)) status = 'off';
+    else if (days.every((d) => done.has(d.id))) status = 'done';
+    else if (date === today) status = 'today';
+    else status = date < today ? 'missed' : 'upcoming';
+    return { date, weekday: wd, days, status };
+  });
+}
+
+export interface TodayPick {
+  /** The AI coach made today a rest day. */
+  rest: boolean;
+  byCoach: boolean;
+  /** No workout planned for today in a weekly plan. */
+  restDay: boolean;
+  next: { day: PlanDayFull; inProgress: boolean } | null;
+  /** Weekly plan: earlier workouts this week that weren't done (can be done today). */
+  catchUp: PlanDayFull[];
+}
+
 /**
- * The workout for today: the day the AI coach picked from the plan when it picked one,
- * otherwise the next day in the plan's rotation. `rest` when the coach made today a rest
- * day (`next` is then what comes after the rest). Today and the Workouts tab both use
- * this, so they always name the same workout.
+ * The workout for today. Weekly plan: today's weekday workout (the one already started today
+ * first), plus missed ones from earlier this week. Rotating plan: the next day in the rotation.
+ * The AI coach's pick for today (a day from the plan, or rest) wins over both. Today and the
+ * Workouts tab both use this, so they always name the same workout.
  */
 export function todaysWorkout(
   days: PlanDayFull[],
-  logs: Pick<WorkoutLog, 'plan_day_id' | 'performed_on' | 'created_at'>[],
+  logs: LogRef[],
   today: string,
   coachPlan?: { kind: string; plan_day_id: string | null } | null,
-): { rest: boolean; byCoach: boolean; next: { day: PlanDayFull; inProgress: boolean } | null } {
-  const rotation = nextDay(days, logs, today);
-  if (coachPlan?.kind === 'rest') return { rest: true, byCoach: true, next: rotation };
+  window?: PlanWindow | null,
+): TodayPick {
+  const loggedToday = (d: PlanDayFull) =>
+    logs.some((l) => l.plan_day_id === d.id && l.performed_on === today);
+  let base: TodayPick;
+
+  if (days.some((d) => d.weekday != null)) {
+    const monday = weekStart(today);
+    const done = doneInWeek(logs, monday);
+    const wd = weekdayOf(today);
+    const active = inWindow(today, window);
+    const started = days.find(loggedToday);
+    const todays = active ? days.filter((d) => d.weekday === wd) : [];
+    const open = todays.find((d) => !done.has(d.id));
+    const catchUp = days.filter(
+      (d) =>
+        d.weekday != null &&
+        d.weekday < wd &&
+        !done.has(d.id) &&
+        inWindow(addDays(monday, d.weekday - 1), window),
+    );
+    base = {
+      rest: false,
+      byCoach: false,
+      restDay: todays.length === 0,
+      next: started
+        ? { day: started, inProgress: true }
+        : open
+          ? { day: open, inProgress: false }
+          : null,
+      catchUp,
+    };
+  } else {
+    base = { rest: false, byCoach: false, restDay: false, next: nextDay(days, logs, today), catchUp: [] };
+  }
+
+  if (coachPlan?.kind === 'rest') return { ...base, rest: true, byCoach: true };
   const chosen = days.find((d) => d.id === coachPlan?.plan_day_id);
-  if (!chosen) return { rest: false, byCoach: false, next: rotation };
+  if (!chosen) return base;
   return {
-    rest: false,
+    ...base,
     byCoach: true,
-    next: {
-      day: chosen,
-      inProgress: logs.some((l) => l.plan_day_id === chosen.id && l.performed_on === today),
-    },
+    restDay: false,
+    next: { day: chosen, inProgress: loggedToday(chosen) },
   };
 }
+
+/** "Mon · Push day" for weekly plans, the title alone for rotating plans. */
+export const dayLabel = (d: Pick<PlanDayFull, 'weekday' | 'title'>, t: (s: string) => string) =>
+  d.weekday ? `${t(WEEKDAY_SHORT[d.weekday]!)} · ${d.title}` : d.title;
 
 export interface PersonalBest {
   exerciseId: string;

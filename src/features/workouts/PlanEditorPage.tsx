@@ -31,9 +31,19 @@ import { useParams } from 'react-router-dom';
 import { RefreshButton, SyncStatusBar } from '../../components/RefreshButton';
 import { useAuth } from '../auth/useAuth';
 import { planApi, useExercises, usePlan, usePlanMutation } from './api';
+import { useTemplates } from './weeklyApi';
 import { AssignPlanModal } from './AssignPlanModal';
 import { ExercisePicker } from './ExercisePicker';
-import { prescription, type PlanDayFull, type PlanExerciseFull, type PlanFull } from './model';
+import {
+  dayLabel,
+  isWeeklyPlan,
+  prescription,
+  WEEKDAYS,
+  WEEKDAY_LONG,
+  type PlanDayFull,
+  type PlanExerciseFull,
+  type PlanFull,
+} from './model';
 import { PlanExerciseEditor, type PlanExerciseFields } from './PlanExerciseEditor';
 import './workouts.css';
 import { useT } from '../../i18n/i18n';
@@ -50,7 +60,11 @@ export function PlanEditorPage() {
       <IonHeader>
         <IonToolbar color="primary">
           <IonButtons slot="start">
-            <IonBackButton defaultHref="/trainer/plans" />
+            <IonBackButton
+              defaultHref={
+                plan.data?.client_id ? `/trainer/clients/${plan.data.client_id}` : '/trainer/plans'
+              }
+            />
           </IonButtons>
           <IonTitle>{plan.data?.name ?? t('Plan')}</IonTitle>
           <IonButtons slot="end">
@@ -95,13 +109,57 @@ function Editor({ plan }: { plan: PlanFull }) {
   const run = (fn: () => Promise<void>, after?: () => void) =>
     mutate.mutate(fn, { onSuccess: after, onError: fail });
 
-  const days = plan.plan_days;
+  // A client's own copy of a weekly plan: days are weekdays (Mon..Sun), not a rotation.
+  const weekly = plan.client_id != null || isWeeklyPlan(plan);
+  const templates = useTemplates(weekly ? plan.trainer_id : undefined);
+  const days = weekly
+    ? [...plan.plan_days].sort(
+        (a, b) => (a.weekday ?? 8) - (b.weekday ?? 8) || a.day_index - b.day_index,
+      )
+    : plan.plan_days;
+  const nextIndex = () => (days.length ? Math.max(...days.map((d) => d.day_index)) + 1 : 0);
 
   function addDay() {
-    const next = days.length ? Math.max(...days.map((d) => d.day_index)) + 1 : 0;
-    askText('New day', `Day ${days.length + 1}`, (title) =>
-      run(() => planApi.addDay(plan.id, next, title)),
+    if (!weekly) {
+      askText('New day', `Day ${days.length + 1}`, (title) =>
+        run(() => planApi.addDay(plan.id, nextIndex(), title)),
+      );
+      return;
+    }
+    pickWeekday(tx('Which day?'), (weekday) =>
+      void sheet({
+        header: tx('Workout for {day}', { day: tx(WEEKDAY_LONG[weekday]!) }),
+        buttons: [
+          ...(templates.data ?? []).map((tpl) => ({
+            text: tpl.name,
+            handler: () => run(() => planApi.addDayFromTemplate(plan.id, nextIndex(), weekday, tpl)),
+          })),
+          {
+            text: tx('Empty workout (add exercises yourself)'),
+            handler: () =>
+              askText(tx('Workout name'), tx('Workout'), (title) =>
+                run(() => planApi.addDay(plan.id, nextIndex(), title, weekday)),
+              ),
+          },
+          { text: tx('Cancel'), role: 'cancel' },
+        ],
+      }),
     );
+  }
+
+  function pickWeekday(header: string, onPick: (weekday: number) => void) {
+    void sheet({
+      header,
+      buttons: [
+        ...WEEKDAYS.map((wd) => ({
+          text: `${tx(WEEKDAY_LONG[wd]!)}${
+            days.some((d) => d.weekday === wd) ? ` (${tx('has a workout')})` : ''
+          }`,
+          handler: () => onPick(wd),
+        })),
+        { text: tx('Cancel'), role: 'cancel' },
+      ],
+    });
   }
 
   function askText(header: string, value: string, onOk: (v: string) => void) {
@@ -161,8 +219,22 @@ function Editor({ plan }: { plan: PlanFull }) {
               run(() => planApi.updateDay(day.id, { title: t })),
             ),
         },
-        ...(i > 0 ? [{ text: tx('Move up'), handler: () => moveDay(i, -1) }] : []),
-        ...(i < days.length - 1 ? [{ text: tx('Move down'), handler: () => moveDay(i, 1) }] : []),
+        ...(weekly
+          ? [
+              {
+                text: tx('Move to another day'),
+                handler: () =>
+                  pickWeekday(tx('Move to'), (wd) =>
+                    run(() => planApi.updateDay(day.id, { weekday: wd })),
+                  ),
+              },
+            ]
+          : [
+              ...(i > 0 ? [{ text: tx('Move up'), handler: () => moveDay(i, -1) }] : []),
+              ...(i < days.length - 1
+                ? [{ text: tx('Move down'), handler: () => moveDay(i, 1) }]
+                : []),
+            ]),
         {
           text: tx('Delete day'),
           role: 'destructive',
@@ -238,18 +310,28 @@ function Editor({ plan }: { plan: PlanFull }) {
         onSave={(f) => run(() => planApi.update(plan.id, f))}
       />
 
-      <div className="workout-day-actions" style={{ margin: '12px 0' }}>
-        <IonButton onClick={() => setAssigning(true)}>{tx('Assign to clients')}</IonButton>
-        <IonButton fill="outline" onClick={planMenu}>
-          {tx('More')}
-        </IonButton>
-      </div>
+      {plan.client_id ? (
+        <IonText color="medium">
+          <p className="workout-note" style={{ margin: '12px 0' }}>
+            {tx(
+              "This is this person's own copy. Changes here affect only them, not your library.",
+            )}
+          </p>
+        </IonText>
+      ) : (
+        <div className="workout-day-actions" style={{ margin: '12px 0' }}>
+          <IonButton onClick={() => setAssigning(true)}>{tx('Assign to clients')}</IonButton>
+          <IonButton fill="outline" onClick={planMenu}>
+            {tx('More')}
+          </IonButton>
+        </div>
+      )}
 
       {days.map((day, i) => (
         <IonCard key={day.id} className="workout-card">
           <IonCardHeader>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <IonCardTitle>{day.title}</IonCardTitle>
+              <IonCardTitle>{dayLabel(day, tx)}</IonCardTitle>
               <IonButton
                 fill="clear"
                 aria-label={`Options for ${day.title}`}
@@ -306,7 +388,7 @@ function Editor({ plan }: { plan: PlanFull }) {
 
       <IonButton expand="block" fill="outline" onClick={addDay}>
         <IonIcon slot="start" icon={add} />
-        {tx('Add day')}
+        {weekly ? tx('Add a workout day') : tx('Add day')}
       </IonButton>
 
       {profile && (

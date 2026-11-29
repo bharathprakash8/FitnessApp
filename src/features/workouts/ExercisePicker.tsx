@@ -1,4 +1,5 @@
 import {
+  IonBadge,
   IonButton,
   IonButtons,
   IonContent,
@@ -8,19 +9,29 @@ import {
   IonList,
   IonModal,
   IonSearchbar,
+  IonSegment,
+  IonSegmentButton,
+  IonSelect,
+  IonSelectOption,
   IonTitle,
   IonToolbar,
 } from '@ionic/react';
 import { useState } from 'react';
 
 import { useExercises } from './api';
-import type { Exercise } from './model';
+import type { Exercise, Place } from './model';
+import { homeFriendly } from './library';
+import { MUSCLE_GROUPS, MUSCLE_LABELS, muscleNames } from './muscles';
 import { useT } from '../../i18n/i18n';
 
-/** Modal list of exercises to add to a plan day. */
+type PlaceFilter = 'all' | 'home' | 'gym';
+const ANY = 'any';
+
+/** Modal list of exercises to add to a workout, filtered by place and muscle. */
 export function ExercisePicker({
   isOpen,
   trainerId,
+  place,
   onPick,
   onClose,
 }: {
@@ -30,25 +41,63 @@ export function ExercisePicker({
    * a client: they only see the shared library and their trainer's exercises anyway.
    */
   trainerId?: string;
+  /** Where the workout is done: 'home' starts with home-friendly exercises only. */
+  place?: Place;
   onPick: (exercise: Exercise) => void;
   onClose: () => void;
 }) {
   const t = useT();
+  return (
+    <IonModal isOpen={isOpen} onDidDismiss={onClose}>
+      {isOpen && (
+        <Picker
+          trainerId={trainerId}
+          initialPlace={place === 'home' ? 'home' : 'all'}
+          onPick={onPick}
+          onClose={onClose}
+          title={t('Add exercise')}
+        />
+      )}
+    </IonModal>
+  );
+}
+
+function Picker({
+  trainerId,
+  initialPlace,
+  onPick,
+  onClose,
+  title,
+}: {
+  trainerId?: string;
+  initialPlace: PlaceFilter;
+  onPick: (exercise: Exercise) => void;
+  onClose: () => void;
+  title: string;
+}) {
+  const t = useT();
   const exercises = useExercises();
   const [search, setSearch] = useState('');
+  const [where, setWhere] = useState<PlaceFilter>(initialPlace);
+  const [muscle, setMuscle] = useState<string>(ANY);
   const term = search.trim().toLowerCase();
   const shown = (exercises.data ?? []).filter(
     (ex) =>
       (!trainerId || ex.trainer_id === null || ex.trainer_id === trainerId) &&
+      (where === 'all' || (where === 'home' ? homeFriendly(ex) : ex.place !== 'home')) &&
+      (muscle === ANY ||
+        ex.primary_muscles.includes(muscle) ||
+        ex.secondary_muscles.includes(muscle) ||
+        (muscle === 'other' && ex.primary_muscles.length === 0)) &&
       (!term ||
         [ex.name, ex.muscle_group, ex.equipment].some((v) => v?.toLowerCase().includes(term))),
   );
 
   return (
-    <IonModal isOpen={isOpen} onDidDismiss={onClose}>
+    <>
       <IonHeader>
         <IonToolbar>
-          <IonTitle>{t('Add exercise')}</IonTitle>
+          <IonTitle>{title}</IonTitle>
           <IonButtons slot="end">
             <IonButton onClick={onClose}>{t('Close')}</IonButton>
           </IonButtons>
@@ -61,19 +110,62 @@ export function ExercisePicker({
             debounce={100}
           />
         </IonToolbar>
+        <IonToolbar>
+          <IonSegment value={where} onIonChange={(e) => setWhere(e.detail.value as PlaceFilter)}>
+            <IonSegmentButton value="all">
+              <IonLabel>{t('All')}</IonLabel>
+            </IonSegmentButton>
+            <IonSegmentButton value="home">
+              <IonLabel>{t('Home')}</IonLabel>
+            </IonSegmentButton>
+            <IonSegmentButton value="gym">
+              <IonLabel>{t('Gym')}</IonLabel>
+            </IonSegmentButton>
+          </IonSegment>
+        </IonToolbar>
+        <IonToolbar>
+          <IonSelect
+            aria-label={t('Muscle')}
+            interface="action-sheet"
+            interfaceOptions={{ header: t('Muscle') }}
+            value={muscle}
+            onIonChange={(e) => setMuscle(String(e.detail.value))}
+            style={{ paddingInline: 16 }}
+          >
+            <IonSelectOption value={ANY}>{t('Any muscle')}</IonSelectOption>
+            {MUSCLE_GROUPS.flatMap((g) => g.keys).map((k) => (
+              <IonSelectOption key={k} value={k}>
+                {t(MUSCLE_LABELS[k])}
+              </IonSelectOption>
+            ))}
+            <IonSelectOption value="other">{t('Cardio, yoga and other')}</IonSelectOption>
+          </IonSelect>
+        </IonToolbar>
       </IonHeader>
       <IonContent>
         <IonList>
           {shown.map((ex) => (
             <IonItem key={ex.id} button onClick={() => onPick(ex)}>
-              <IonLabel>
+              <IonLabel className="ion-text-wrap">
                 <h2>{ex.name}</h2>
-                <p>{[ex.muscle_group, ex.equipment].filter(Boolean).join(' · ')}</p>
+                <p>
+                  {[muscleNames(ex.primary_muscles, t) || ex.muscle_group, ex.equipment]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
               </IonLabel>
+              {ex.place === 'gym' && (
+                <IonBadge slot="end" color="medium">
+                  {t('Gym')}
+                </IonBadge>
+              )}
             </IonItem>
           ))}
+          {shown.length === 0 && (
+            <p className="ion-padding ion-text-center workout-muted">{t('No exercises match.')}</p>
+          )}
         </IonList>
       </IonContent>
-    </IonModal>
+    </>
   );
 }

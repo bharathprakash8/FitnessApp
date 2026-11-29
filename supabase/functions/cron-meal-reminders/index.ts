@@ -134,21 +134,28 @@ serveJson(async (req) => {
           url: '/workouts',
           tag: 'workout',
         },
-        // only with an active plan and nothing logged today
+        // only with an active plan, a workout planned today (weekly plans: today's weekday,
+        // within the plan's dates) and nothing logged today
         check: async () => {
-          const [{ count: plans }, { count: logs }] = await Promise.all([
+          const [{ data: plan }, { count: logs }] = await Promise.all([
             db
               .from('plan_assignments')
-              .select('id', { count: 'exact', head: true })
+              .select('start_date, end_date, workout_plans(plan_days(weekday))')
               .eq('client_id', c.id)
-              .eq('is_active', true),
+              .eq('is_active', true)
+              .maybeSingle(),
             db
               .from('workout_logs')
               .select('id', { count: 'exact', head: true })
               .eq('client_id', c.id)
               .eq('performed_on', date),
           ]);
-          return (plans ?? 0) > 0 && (logs ?? 0) === 0;
+          if (!plan || (logs ?? 0) > 0) return false;
+          if (plan.start_date > date || (plan.end_date && plan.end_date < date)) return false;
+          const days = ((plan.workout_plans as { plan_days?: { weekday: number | null }[] } | null)
+            ?.plan_days ?? []);
+          const weekly = days.some((d) => d.weekday != null);
+          return !weekly || days.some((d) => d.weekday === weekday);
         },
       });
     }

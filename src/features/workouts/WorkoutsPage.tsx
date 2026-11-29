@@ -32,6 +32,7 @@ import { add, flash } from 'ionicons/icons';
 import { RefreshButton, SyncStatusBar } from '../../components/RefreshButton';
 import { AppTabBar } from '../../components/AppTabBar';
 import { CLIENT_TABS } from '../../components/tabs';
+import { formatDate } from '../../lib/dates';
 import { useAuth } from '../auth/useAuth';
 import {
   selfWorkoutApi,
@@ -43,12 +44,17 @@ import {
   useWorkoutLogs,
 } from './api';
 import { useCoachDay, useGuide } from '../coach/api';
-import { todaysWorkout } from './model';
+import { isWeeklyPlan, todaysWorkout, WEEKDAY_LONG, type PlanFull } from './model';
+import { WeekMuscles, WeekStrip } from './PlanWeek';
+import { useAssignWeekPlan, useEndPlan, useWeekPlans } from './weeklyApi';
 import './workouts.css';
-import { useT } from '../../i18n/i18n';
+import { plural, useT } from '../../i18n/i18n';
 import { useToday } from '../../lib/clock';
 
-/** Client: assigned plan, next workout and all plan days. */
+/**
+ * Client (and trainers for themselves): this week of their weekly plan, today's workout,
+ * workouts missed earlier this week, muscles worked, own workouts and history.
+ */
 export function WorkoutsPage() {
   const t = useT();
   const { profile } = useAuth();
@@ -57,16 +63,20 @@ export function WorkoutsPage() {
   const mine = useSelfWorkouts(profile?.id);
   const today = useToday(profile?.timezone);
 
-  // Same pick as the Today screen: the coach's day for today if there is one, else the next
-  // day in the plan.
+  // Same pick as the Today screen: the coach's day for today if there is one, else the plan's.
   const coach = useCoachDay(profile?.id, today, profile?.role === 'client');
   const guide = useGuide(profile);
 
-  const plan = active.data?.plan;
+  const assignment = active.data?.assignment ?? null;
+  const ended = assignment?.end_date != null && assignment.end_date < today;
+  const plan = ended ? undefined : active.data?.plan;
+  const weekly = plan ? isWeeklyPlan(plan) : false;
   const pick = plan
-    ? todaysWorkout(plan.plan_days, logs.data ?? [], today, coach.data?.plan)
+    ? todaysWorkout(plan.plan_days, logs.data ?? [], today, coach.data?.plan, assignment)
     : null;
   const next = pick?.next ?? null;
+  const notStarted = assignment != null && assignment.start_date > today;
+  const loading = active.isPending || logs.isPending;
 
   return (
     <IonPage>
@@ -94,31 +104,46 @@ export function WorkoutsPage() {
           <IonRefresherContent />
         </IonRefresher>
         <div className="workout-page">
-          {active.isPending || logs.isPending ? (
+          {loading ? (
             <div className="ion-text-center">
               <IonSpinner name="crescent" />
             </div>
           ) : !plan ? (
-            profile?.role === 'trainer' ? (
-              <MyPlanPicker />
-            ) : (
-              <IonText color="medium">
-                <p className="ion-text-center">
-                  {guide === 'coach'
-                    ? t("Your coach hasn't given you a workout plan yet.")
-                    : t("Your trainer hasn't given you a workout plan yet.")}
+            <>
+              {ended && (
+                <p className="workout-rest">
+                  {t('Your plan ended on {date}.', { date: formatDate(assignment!.end_date!) })}
                 </p>
-              </IonText>
-            )
+              )}
+              {profile?.role === 'trainer' ? (
+                <MyPlanPicker />
+              ) : (
+                <IonText color="medium">
+                  <p className="ion-text-center">
+                    {guide === 'coach'
+                      ? t("Your coach hasn't given you a workout plan yet.")
+                      : t("Your trainer hasn't given you a workout plan yet.")}
+                  </p>
+                </IonText>
+              )}
+            </>
           ) : (
             <>
               <h2 style={{ marginTop: 0 }}>{plan.name}</h2>
-              {profile?.role === 'trainer' && <MyPlanPicker current={plan.id} />}
+              {profile?.role === 'trainer' && <MyPlanPicker current={plan} />}
               {plan.description && <p className="workout-muted">{plan.description}</p>}
+              {notStarted && (
+                <p className="workout-rest">
+                  {t('Your plan starts on {date}.', { date: formatDate(assignment!.start_date) })}
+                </p>
+              )}
               {pick?.rest && (
                 <p className="workout-rest">
                   {t('Rest day today 🌿 – your coach planned a rest. Your next workout is below.')}
                 </p>
+              )}
+              {weekly && !pick?.rest && pick?.restDay && !next && !notStarted && (
+                <p className="workout-rest">{t('Rest day today 🌿 Enjoy it.')}</p>
               )}
               {next && (
                 <IonCard className="workout-card">
@@ -126,7 +151,7 @@ export function WorkoutsPage() {
                     <IonCardSubtitle>
                       {next.inProgress
                         ? t('In progress today')
-                        : pick?.byCoach && !pick.rest
+                        : weekly || (pick?.byCoach && !pick.rest)
                           ? t("Today's workout")
                           : t('Next workout')}
                     </IonCardSubtitle>
@@ -148,23 +173,55 @@ export function WorkoutsPage() {
                   </IonCardContent>
                 </IonCard>
               )}
-              <IonList inset style={{ margin: '16px 0' }}>
-                <IonListHeader>
-                  <IonLabel>{t('All days – pick any')}</IonLabel>
-                </IonListHeader>
-                {plan.plan_days.map((d) => (
-                  <IonItem key={d.id} routerLink={`/workouts/day/${d.id}`} detail>
-                    <IonLabel>
-                      <h3>{d.title}</h3>
-                      <p>
-                        {d.plan_exercises.length} {t('exercise')}
-                        {d.plan_exercises.length === 1 ? '' : 's'}
-                      </p>
-                    </IonLabel>
-                  </IonItem>
-                ))}
-              </IonList>
+              {weekly && (pick?.catchUp.length ?? 0) > 0 && (
+                <IonList inset style={{ margin: '12px 0' }}>
+                  <IonListHeader>
+                    <IonLabel>{t('Missed this week – do one today?')}</IonLabel>
+                  </IonListHeader>
+                  {pick!.catchUp.map((d) => (
+                    <IonItem key={d.id} routerLink={`/workouts/day/${d.id}`} detail>
+                      <IonLabel>
+                        <h3>{d.title}</h3>
+                        <p>{t(WEEKDAY_LONG[d.weekday!]!)}</p>
+                      </IonLabel>
+                    </IonItem>
+                  ))}
+                </IonList>
+              )}
+              {weekly ? (
+                <WeekStrip
+                  plan={plan}
+                  window={assignment}
+                  logs={logs.data ?? []}
+                  today={today}
+                  dayLink={(d) => `/workouts/day/${d.id}`}
+                />
+              ) : (
+                <IonList inset style={{ margin: '16px 0' }}>
+                  <IonListHeader>
+                    <IonLabel>{t('All days – pick any')}</IonLabel>
+                  </IonListHeader>
+                  {plan.plan_days.map((d) => (
+                    <IonItem key={d.id} routerLink={`/workouts/day/${d.id}`} detail>
+                      <IonLabel>
+                        <h3>{d.title}</h3>
+                        <p>{plural(d.plan_exercises.length, '{n} exercise', '{n} exercises')}</p>
+                      </IonLabel>
+                    </IonItem>
+                  ))}
+                </IonList>
+              )}
             </>
+          )}
+          {!loading && (
+            <IonCard className="workout-card">
+              <IonCardHeader>
+                <IonCardSubtitle>{t('My muscles')}</IonCardSubtitle>
+              </IonCardHeader>
+              <IonCardContent>
+                <WeekMuscles plan={plan ?? null} logs={logs.data ?? []} today={today} />
+              </IonCardContent>
+            </IonCard>
           )}
           <MyWorkouts />
           <IonButton expand="block" fill="outline" routerLink="/workouts/history">
@@ -237,10 +294,7 @@ function MyWorkouts() {
         >
           <IonLabel>
             <h3>{w.name}</h3>
-            <p>
-              {w.self_workout_exercises.length} {t('exercise')}
-              {w.self_workout_exercises.length === 1 ? '' : 's'}
-            </p>
+            <p>{plural(w.self_workout_exercises.length, '{n} exercise', '{n} exercises')}</p>
           </IonLabel>
         </IonItem>
       ))}
@@ -261,32 +315,53 @@ function MyWorkouts() {
 
 const NO_PLAN = 'none';
 
-/** Trainer → My fitness: follow one of your own plans (or none). */
-function MyPlanPicker({ current }: { current?: string }) {
+/**
+ * Trainer → My fitness: follow one of your own weekly plans (you get your own copy) or an
+ * older plan – or none.
+ */
+function MyPlanPicker({ current }: { current?: PlanFull }) {
   const t = useT();
   const { profile } = useAuth();
-  const plans = useMyPlans(profile?.id);
+  const weeks = useWeekPlans(profile?.id);
+  const older = useMyPlans(profile?.id);
+  const assignWeek = useAssignWeekPlan();
+  const end = useEndPlan();
+  const setOlder = useSetPlanClients(current?.id ?? '');
   const [toast] = useIonToast();
-  const value = current ?? NO_PLAN;
-  const setPlan = useSetPlanClients(current ?? '');
+  const today = useToday(profile?.timezone);
+  const value = current
+    ? current.week_plan_id
+      ? `week:${current.week_plan_id}`
+      : `plan:${current.id}`
+    : NO_PLAN;
 
-  async function change(planId: string) {
-    if (!profile || planId === value) return;
+  async function change(v: string) {
+    if (!profile || v === value) return;
     try {
-      // Following a plan ends the previous one automatically; "No plan" ends the current one.
-      if (planId === NO_PLAN) await setPlan.mutateAsync({ add: [], remove: [profile.id] });
-      else await setPlan.mutateAsync({ planId, add: [profile.id], remove: [] });
+      if (v === NO_PLAN) await end.mutateAsync(profile.id);
+      else if (v.startsWith('week:'))
+        await assignWeek.mutateAsync({
+          weekPlanId: v.slice(5),
+          clientIds: [profile.id],
+          startDate: today,
+          weeks: null,
+        });
+      // Following a plan ends the previous one automatically.
+      else await setOlder.mutateAsync({ planId: v.slice(5), add: [profile.id], remove: [] });
     } catch {
       void toast({ message: t('Could not change the plan'), duration: 2500, color: 'danger' });
     }
   }
 
-  if (plans.isPending) return null;
-  if ((plans.data ?? []).length === 0) {
+  if (weeks.isPending || older.isPending) return null;
+  const weekList = (weeks.data ?? []).filter((w) => w.week_plan_days.length > 0);
+  if (weekList.length === 0 && (older.data ?? []).length === 0) {
     return (
       <IonText color="medium">
         <p className="ion-text-center">
-          {t('Build a plan in the Plans tab, then follow it here – or use My workouts below.')}
+          {t(
+            'Build a weekly plan in the Workouts tab, then follow it here – or use My workouts below.',
+          )}
         </p>
       </IonText>
     );
@@ -303,9 +378,14 @@ function MyPlanPicker({ current }: { current?: string }) {
       style={{ margin: '8px 0 16px' }}
     >
       <IonSelectOption value={NO_PLAN}>{t('No plan')}</IonSelectOption>
-      {(plans.data ?? []).map((p) => (
-        <IonSelectOption key={p.id} value={p.id}>
-          {p.name}
+      {weekList.map((w) => (
+        <IonSelectOption key={w.id} value={`week:${w.id}`}>
+          {w.name}
+        </IonSelectOption>
+      ))}
+      {(older.data ?? []).map((p) => (
+        <IonSelectOption key={p.id} value={`plan:${p.id}`}>
+          {p.name} ({t('older plan')})
         </IonSelectOption>
       ))}
     </IonSelect>

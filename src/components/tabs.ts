@@ -1,7 +1,6 @@
 import {
   barbell,
   calendar,
-  clipboard,
   fitness,
   people,
   statsChart,
@@ -27,7 +26,7 @@ export const CLIENT_TABS: TabDef[] = [
 
 export const TRAINER_TABS: TabDef[] = [
   { tab: 'clients', path: '/trainer', label: 'Clients', icon: people },
-  { tab: 'plans', path: '/trainer/plans', label: 'Plans', icon: clipboard },
+  { tab: 'plans', path: '/trainer/plans', label: 'Workouts', icon: barbell },
   { tab: 'sessions', path: '/trainer/sessions', label: 'Sessions', icon: calendar },
   { tab: 'fitness', path: '/today', label: 'My fitness', icon: fitness },
   { tab: 'me', path: '/trainer/me', label: 'Me', icon: person },
