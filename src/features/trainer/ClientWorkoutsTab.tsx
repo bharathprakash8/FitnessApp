@@ -213,7 +213,7 @@ function TrainingSetup({ client }: { client: Profile }) {
             <IonLabel>{t('Gym')}</IonLabel>
           </IonSegmentButton>
           <IonSegmentButton value="home">
-            <IonLabel>{t('Home (basic equipment)')}</IonLabel>
+            <IonLabel>{t('Home')}</IonLabel>
           </IonSegmentButton>
         </IonSegment>
         {(!mode || !place) && (

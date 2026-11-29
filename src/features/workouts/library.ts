@@ -8,7 +8,7 @@ import {
 } from './model';
 import { MUSCLE_LABELS, plannedLoad, type MuscleKey } from './muscles';
 
-export const PLACE_LABEL: Record<Place, string> = { gym: 'Gym', home: 'Home', both: 'Gym or home' };
+export const PLACE_LABEL: Record<Place, string> = { gym: 'Gym', home: 'Home', both: 'Both' };
 
 /** Can this exercise be done at home (dumbbells, band, stepper, bodyweight)? */
 export const homeFriendly = (ex: Pick<Exercise, 'place'>) => ex.place !== 'gym';

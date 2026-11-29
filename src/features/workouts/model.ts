@@ -220,7 +220,9 @@ export function todaysWorkout(
         d.weekday != null &&
         d.weekday < wd &&
         !done.has(d.id) &&
-        inWindow(addDays(monday, d.weekday - 1), window),
+        inWindow(addDays(monday, d.weekday - 1), window) &&
+        // Same workout as today's: doing today's covers it.
+        !todays.some((x) => (x.template_id ?? x.title) === (d.template_id ?? d.title)),
     );
     base = {
       rest: false,
