@@ -297,30 +297,45 @@ h2 {
   margin-top: 16px;
 }
 
-/* Admin logged in as someone else (components/ImpersonationBar.tsx) */
+/* Admin logged in as someone else (components/ImpersonationBar.tsx): a strip at the very top.
+   The app moves down by its height, so it never covers anything (pop-ups included). The strip
+   takes the phone's top safe area itself, so the app's headers no longer add it. */
+html.impersonating {
+  --imp-h: 34px;
+  --ion-safe-area-top: 0px;
+}
+html.impersonating ion-app {
+  top: calc(var(--imp-h) + env(safe-area-inset-top, 0px));
+}
 .impersonation-bar {
   position: fixed;
-  left: 8px;
-  right: 8px;
-  bottom: calc(70px + env(safe-area-inset-bottom));
-  z-index: 30000;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40000;
+  box-sizing: border-box;
+  height: calc(var(--imp-h, 34px) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 12px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 8px 12px;
-  border-radius: 14px;
   background: #e8590c;
   color: #fff;
-  font-size: 0.85rem;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  font-size: 0.8rem;
+}
+.impersonation-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .impersonation-bar button {
   background: #fff;
   color: #c2410c;
   border: 0;
-  border-radius: 10px;
-  padding: 6px 10px;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
   font-weight: 700;
   white-space: nowrap;
 }
