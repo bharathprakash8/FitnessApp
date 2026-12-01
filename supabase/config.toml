@@ -374,12 +374,12 @@ enabled = false
 
 # OAuth server configuration
 [auth.oauth_server]
-# Enable OAuth server functionality
-enabled = false
+# Enable OAuth server functionality (AI connector, docs/ai-connector.md – on since 1 Dec 2026)
+enabled = true
 # Path for OAuth consent flow UI
 authorization_url_path = "/oauth/consent"
-# Allow dynamic client registration
-allow_dynamic_registration = false
+# Allow dynamic client registration (ChatGPT and Claude register themselves)
+allow_dynamic_registration = true
 
 [edge_runtime]
 enabled = true

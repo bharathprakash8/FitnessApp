@@ -56,8 +56,13 @@ export function ConsentPage() {
   }, [canAsk, authId, t]);
 
   if (status === 'signed_out') {
-    setAfterLogin(pathname + search);
-    return <Navigate to="/login" replace />;
+    // Ionic keeps this page alive after the move to /login and renders it again there:
+    // remember only the consent address itself.
+    if (pathname === '/oauth/consent') {
+      setAfterLogin(pathname + search);
+      return <Navigate to="/login" replace />;
+    }
+    return null;
   }
 
   async function decide(allow: boolean) {

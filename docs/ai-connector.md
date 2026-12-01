@@ -28,20 +28,19 @@ Built 1 Dec 2026 (owner asked for both ways). App: **Me → Use with ChatGPT, Cl
 - The server sends instructions to the chatbot: estimates, no medical advice, no supplements,
   the trainer's targets and plan come first. Outside chatbots don't have to follow them.
 
-## Switching it on (owner, once)
-Supabase dashboard → project **fitcoach-dev** → Authentication → **OAuth Server**:
-1. Turn on **OAuth 2.1 server**.
-2. Authorization path: `/oauth/consent` (Site URL is already https://fitcoach-ten-nu.vercel.app).
-3. Turn on **Allow dynamic client registration** (ChatGPT and Claude register themselves).
-4. Save. Check: https://updctclaxbawgtrhtdor.supabase.co/.well-known/oauth-authorization-server/auth/v1
-   shows JSON instead of "OAuth server is disabled".
-
-Until then the Me page says "Connecting is not switched on yet"; Copy your data works already.
-Switching it off again stops all connectors (Copy your data keeps working).
+## Switched on (1 Dec 2026)
+`supabase/config.toml` `[auth.oauth_server]` enabled = true, authorization_url_path = "/oauth/consent",
+allow_dynamic_registration = true, pushed with `npx supabase config push` (the preview showed only
+these three settings changing). To switch off: set enabled = false and push again (or Supabase
+dashboard → Authentication → OAuth Server). Copy your data keeps working either way.
+Check: https://updctclaxbawgtrhtdor.supabase.co/.well-known/oauth-authorization-server/auth/v1
 
 ## Tested (1 Dec 2026)
 With a real session on the owner's client account: all 7 tools (1–3 s each), wrong inputs refused,
 a test meal and 250 ml water written and then removed. 401 + resource metadata without a token.
 Screens checked at 375 px with sample data (copy fallback, disconnect, consent page, blocked while
-"logged in as"). **Not yet tried end-to-end from ChatGPT or Claude** – needs the OAuth server
-switched on first.
+"logged in as"). Full sign-in flow as Claude/ChatGPT do it (after switching on): self-registration → authorize with
+PKCE and `resource` → consent page address → approve as the owner's client account → token
+(client_id claim) → MCP tools → refresh token → Disconnect → MCP answers 401; test client deleted.
+Signed-out visit to the consent page goes to /login and remembers the consent address.
+**Not yet tried from inside the real ChatGPT or Claude apps.**
