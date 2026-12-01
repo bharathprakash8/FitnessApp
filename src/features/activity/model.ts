@@ -24,6 +24,9 @@ function metFor(log: LogWithExercise): number {
         ? 1.3
         : 2.5;
   }
+  // Stretching and mobility are light; a pelvic floor hold barely burns anything.
+  if (/kegel|pelvic floor/i.test(log.exercises.name)) return 1.3;
+  if (log.exercises.muscle_group === 'Warm-up') return 2.5;
   return log.exercises.muscle_group === 'Cardio' ? 7 : 3.5;
 }
 
