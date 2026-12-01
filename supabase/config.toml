@@ -469,3 +469,7 @@ verify_jwt = false
 
 [functions.setup-login]
 verify_jwt = false
+
+[functions.mcp]
+# Checks the token itself: ChatGPT/Claude must get a 401 with the sign-in details.
+verify_jwt = false

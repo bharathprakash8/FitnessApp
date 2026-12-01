@@ -209,6 +209,9 @@ function ClientDetails({ profile }: { profile: Profile }) {
       <IonButton expand="block" fill="outline" routerLink="/me/health">
         {t('Health sync (calories burnt, steps, sleep)')}
       </IonButton>
+      <IonButton expand="block" fill="outline" routerLink="/me/ai">
+        {t('Use with ChatGPT, Claude or Gemini')}
+      </IonButton>
       <IonButton expand="block" fill="outline" routerLink="/me/notifications">
         {t('Notifications and reminders')}
       </IonButton>

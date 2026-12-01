@@ -1,7 +1,7 @@
 import type { Tables } from '../../lib/database.types';
 
 export type MealType = 'breakfast' | 'lunch' | 'snack' | 'dinner';
-export type MealSource = 'photo' | 'text' | 'manual';
+export type MealSource = 'photo' | 'text' | 'manual' | 'assistant';
 export type MealLog = Tables<'meal_logs'>;
 
 export interface MealItem {

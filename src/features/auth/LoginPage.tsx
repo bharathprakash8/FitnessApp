@@ -11,6 +11,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
 
 import { supabase } from '../../lib/supabase';
+import { afterLoginPath } from './afterLogin';
 import { friendlyAuthError } from './authErrors';
 import { homePathFor } from './roles';
 import { formatSetupCode, loginWithSetupCode, setupCodeComplete } from './setupLogin';
@@ -39,7 +40,7 @@ export function LoginPage() {
   }, [resendIn]);
 
   if (status === 'ready' && profile) {
-    return <Navigate to={homePathFor(profile)} replace />;
+    return <Navigate to={afterLoginPath() ?? homePathFor(profile)} replace />;
   }
 
   async function sendCode(e?: FormEvent) {

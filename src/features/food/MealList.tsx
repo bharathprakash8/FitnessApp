@@ -64,9 +64,13 @@ export function MealList({
                     <p className="food-muted">
                       {m.source === 'manual'
                         ? tx('Entered manually')
-                        : m.edited
-                          ? tx('Estimated, adjusted')
-                          : tx('Estimated')}
+                        : m.source === 'assistant'
+                          ? m.edited
+                            ? tx('Added from an AI app, adjusted')
+                            : tx('Added from an AI app (estimate)')
+                          : m.edited
+                            ? tx('Estimated, adjusted')
+                            : tx('Estimated')}
                       {m.photo_deleted ? tx(' · photo deleted after 7 days') : ''}
                     </p>
                     {!waiting && <MealCoachLine meal={m} />}

@@ -4,6 +4,8 @@ import type { ReactElement } from 'react';
 import { Route, matchPath, useLocation } from 'react-router-dom';
 
 import { ImpersonationBar } from './components/ImpersonationBar';
+import { AiAppsPage } from './features/aiApps/AiAppsPage';
+import { ConsentPage } from './features/aiApps/ConsentPage';
 import { StuckPageRescue } from './components/StuckPageRescue';
 import { ConsentUpdate } from './features/onboarding/ConsentUpdate';
 import { UpdatePrompt } from './features/update/UpdatePrompt';
@@ -95,6 +97,8 @@ const KNOWN_PATHS = [
   '/me/health',
   '/me/notifications',
   '/me/report',
+  '/me/ai',
+  '/oauth/consent',
   '/coach',
 ];
 
@@ -129,6 +133,7 @@ export function App() {
           <IonRouterOutlet>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/setup" element={<SetupPage />} />
+            <Route path="/oauth/consent" element={<ConsentPage />} />
 
             {/* Admin */}
             <Route path="/admin" element={guarded('admin', <AdminHomePage />)} />
@@ -152,10 +157,7 @@ export function App() {
               path="/trainer/workouts/:id"
               element={guarded('trainer', <WorkoutTemplateEditorPage />)}
             />
-            <Route
-              path="/trainer/weeks/:id"
-              element={guarded('trainer', <WeekPlanEditorPage />)}
-            />
+            <Route path="/trainer/weeks/:id" element={guarded('trainer', <WeekPlanEditorPage />)} />
             <Route
               path="/trainer/exercises"
               element={guarded('trainer', <ExerciseLibraryPage />)}
@@ -199,6 +201,7 @@ export function App() {
             <Route path="/me/progress/new" element={guarded(SELF, <AddMeasurementPage />)} />
             <Route path="/me/notifications" element={guarded(SELF, <NotificationsPage />)} />
             <Route path="/me/report" element={guarded(SELF, <ReportProblemPage />)} />
+            <Route path="/me/ai" element={guarded(SELF, <AiAppsPage />)} />
             <Route path="/coach" element={guarded('client', <CoachChatPage />)} />
           </IonRouterOutlet>
           <RootRedirect />
