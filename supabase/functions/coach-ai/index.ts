@@ -8,6 +8,8 @@
 //       food, diet preference, foods to avoid and targets. Totals are added up here, never
 //       taken from the AI. Up to 3 drafts per client per day, 30 per trainer per day.
 //   { action: 'plan_share' | 'plan_unshare', plan_id }   trainer: share (push) / take back.
+//   { action: 'exercise_draft', name }   trainer/admin: AI fills in a new exercise's details
+//       (muscles, place, log type, cues) for the trainer to check; saves nothing. 40/day.
 // Plans are short on purpose (dish + portion + kcal + protein, no recipes) – see
 // docs in CLAUDE.md (21 Oct 2026).
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
@@ -417,10 +419,137 @@ async function planShare(db: SupabaseClient, caller: Caller, body: z.infer<typeo
 }
 
 // ---------------------------------------------------------------------------
+// New exercise: the trainer types a name, the AI fills in the details for them to check.
+// Nothing is saved here – the trainer reviews the form and saves it to the library.
+// ---------------------------------------------------------------------------
+const ExerciseDraft = z.object({
+  action: z.literal('exercise_draft'),
+  name: z.string().trim().min(2).max(80),
+});
+
+// Keep in step with public.muscle_keys() and src/features/workouts/muscles.ts.
+const MUSCLE_KEYS = [
+  'chest', 'front_delts', 'side_delts', 'rear_delts', 'traps', 'upper_back', 'lats',
+  'lower_back', 'biceps', 'triceps', 'forearms', 'abs', 'obliques', 'glutes', 'quads',
+  'hamstrings', 'adductors', 'abductors', 'calves',
+] as const;
+const MUSCLE_GROUP_NAMES = [
+  'Chest', 'Back', 'Shoulders', 'Arms', 'Core', 'Legs', 'Glutes', 'Quads', 'Hamstrings',
+  'Calves', 'Full body', 'Cardio', 'Yoga', 'Warm-up',
+];
+
+const EXERCISE_SYSTEM = `You help a personal trainer in an Indian fitness coaching app add an
+exercise to their library. From the exercise name they type (it may be misspelt, short or a
+local name), give the standard details. Be accurate and conservative.
+- recognised: false if this is not a real exercise or you are not sure what it is; then leave
+  the other fields as your best guess and explain in note.
+- name: the clear common name, correctly spelt, in sentence case (e.g. "Bulgarian split
+  squat", "Face pull"). Keep the trainer's wording if it is already clear, and keep Indian
+  or yoga names as typed (e.g. "Surya namaskar", not "Sun salutation").
+- muscle_group: one of ${MUSCLE_GROUP_NAMES.join(', ')}.
+- equipment: short, e.g. Dumbbells, Barbell, Machine, Cable, Band, Kettlebell, Mat, Bodyweight.
+- primary_muscles: the 1-3 muscles mainly worked; secondary_muscles: up to 4 helper muscles.
+  Use only these keys: ${MUSCLE_KEYS.join(', ')}. Empty lists for stretching, breathing or
+  pure cardio.
+- place: gym (needs gym machines, barbell, cable or a rack), home (bodyweight, mat, band,
+  dumbbells, stepper or chair only) or both.
+- log_type: weights (logged as kg x reps), bodyweight (reps only) or timed (minutes: cardio,
+  holds, yoga, stretching).
+- cues: 2-3 short sentences on how to do it safely with good form, plain Indian English.
+- note: one short line for the trainer if anything needs checking, else empty.
+No medical advice. Return only JSON matching the schema.`;
+
+const EXERCISE_SCHEMA = {
+  type: 'object',
+  properties: {
+    recognised: { type: 'boolean' },
+    name: { type: 'string' },
+    muscle_group: { type: 'string' },
+    equipment: { type: 'string' },
+    primary_muscles: { type: 'array', items: { type: 'string', enum: [...MUSCLE_KEYS] } },
+    secondary_muscles: { type: 'array', items: { type: 'string', enum: [...MUSCLE_KEYS] } },
+    place: { type: 'string', enum: ['gym', 'home', 'both'] },
+    log_type: { type: 'string', enum: ['weights', 'bodyweight', 'timed'] },
+    cues: { type: 'string' },
+    note: { type: 'string' },
+  },
+  required: [
+    'recognised', 'name', 'muscle_group', 'equipment', 'primary_muscles',
+    'secondary_muscles', 'place', 'log_type', 'cues', 'note',
+  ],
+};
+
+const ExerciseOut = z.object({
+  recognised: z.boolean(),
+  name: z.string(),
+  muscle_group: z.string(),
+  equipment: z.string(),
+  primary_muscles: z.array(z.string()),
+  secondary_muscles: z.array(z.string()),
+  place: z.enum(['gym', 'home', 'both']),
+  log_type: z.enum(['weights', 'bodyweight', 'timed']),
+  cues: z.string(),
+  note: z.string(),
+});
+
+async function exerciseDraft(
+  db: SupabaseClient,
+  caller: Caller,
+  body: z.infer<typeof ExerciseDraft>,
+) {
+  if (caller.role !== 'trainer' && caller.role !== 'admin') {
+    throw new HttpError(403, 'Only trainers can add exercises.', 'forbidden');
+  }
+  const { data: used } = await db.rpc('bump_ai_usage', {
+    uid: caller.id,
+    day: todayIn('Asia/Kolkata'),
+    feat: 'exercise-draft',
+  });
+  if (Number(used ?? 0) > 40) {
+    throw new HttpError(429, 'Too many AI exercise look-ups today. Try tomorrow.', 'rate_limited');
+  }
+  const { data: parsed } = await generateJsonVia({
+    chain: TEXT_CHAIN,
+    system: EXERCISE_SYSTEM,
+    parts: [{ text: `Exercise name typed by the trainer: ${body.name}` }],
+    schema: EXERCISE_SCHEMA,
+    feature: 'exercise-draft',
+    maxTokens: 600,
+    budgetMs: 25_000,
+    accept: (j) => {
+      const p = ExerciseOut.safeParse(j);
+      return p.success ? p : null;
+    },
+  });
+  const x = parsed.data;
+  const keys = (list: string[], max: number) =>
+    [...new Set(list.filter((k) => (MUSCLE_KEYS as readonly string[]).includes(k)))].slice(0, max);
+  const primary = keys(x.primary_muscles, 6);
+  const tidy = (s: string, max: number) => s.replace(/\s+/g, ' ').trim().slice(0, max);
+  return {
+    recognised: x.recognised,
+    name: tidy(x.name, 80) || body.name,
+    muscle_group: tidy(x.muscle_group, 40),
+    equipment: tidy(x.equipment, 40),
+    primary_muscles: primary,
+    secondary_muscles: keys(x.secondary_muscles, 8).filter((k) => !primary.includes(k)),
+    place: x.place,
+    log_type: x.log_type,
+    cues: tidy(x.cues, 1000),
+    note: tidy(x.note, 200),
+  };
+}
+
+// ---------------------------------------------------------------------------
 serveJson(async (req) => {
   const db = adminClient();
   const caller = await requireCaller(req, db);
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  if (body.action === 'exercise_draft') {
+    const p = ExerciseDraft.safeParse(body);
+    if (!p.success) throw new HttpError(400, 'Please type an exercise name.', 'invalid_input');
+    return await exerciseDraft(db, caller, p.data);
+  }
   if (body.action === 'insights') {
     const p = Insights.safeParse(body);
     if (!p.success) throw new HttpError(400, 'Invalid input', 'invalid_input');

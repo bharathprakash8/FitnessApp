@@ -1,3 +1,4 @@
+import { FunctionsHttpError } from '@supabase/supabase-js';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
@@ -57,19 +58,51 @@ export function useExercises() {
   });
 }
 
+/** Saves an exercise and returns the saved row (used to add a new one straight to a workout). */
 export function useSaveExercise() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (ex: TablesInsert<'exercises'> & { id?: string }) => {
+    mutationFn: async (ex: TablesInsert<'exercises'> & { id?: string }): Promise<Exercise> => {
       const { id, ...fields } = ex;
-      const { error } = id
-        ? await supabase.from('exercises').update(fields).eq('id', id)
-        : await supabase.from('exercises').insert(fields);
+      const { data, error } = id
+        ? await supabase.from('exercises').update(fields).eq('id', id).select('*').single()
+        : await supabase.from('exercises').insert(fields).select('*').single();
       if (error) throw error;
+      return data;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: exercisesKey }),
   });
 }
+
+/** What the AI suggests for a new exercise name – the trainer checks it before saving. */
+export interface ExerciseDraft {
+  recognised: boolean;
+  name: string;
+  muscle_group: string;
+  equipment: string;
+  primary_muscles: string[];
+  secondary_muscles: string[];
+  place: 'gym' | 'home' | 'both';
+  log_type: 'weights' | 'bodyweight' | 'timed';
+  cues: string;
+  note: string;
+}
+
+export async function fetchExerciseDraft(name: string): Promise<ExerciseDraft> {
+  const { data, error } = await supabase.functions.invoke('coach-ai', {
+    body: { action: 'exercise_draft', name },
+  });
+  if (error) {
+    const payload = (
+      error instanceof FunctionsHttpError ? await error.context.json().catch(() => null) : null
+    ) as { error?: { message?: string } } | null;
+    throw new Error(payload?.error?.message ?? 'The AI could not look this up. Please try again.');
+  }
+  return (data as { data: ExerciseDraft }).data;
+}
+
+/** Lower-case letters and digits only, for spotting the same exercise typed differently. */
+export const exerciseKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /** Exercises used in plans or logs can't be deleted, so they are archived (hidden). */
 export function useArchiveExercise() {

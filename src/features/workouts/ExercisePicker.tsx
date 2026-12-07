@@ -4,6 +4,7 @@ import {
   IonButtons,
   IonContent,
   IonHeader,
+  IonIcon,
   IonItem,
   IonLabel,
   IonList,
@@ -13,12 +14,17 @@ import {
   IonSegmentButton,
   IonSelect,
   IonSelectOption,
+  IonText,
   IonTitle,
   IonToolbar,
+  useIonToast,
 } from '@ionic/react';
+import { addCircleOutline } from 'ionicons/icons';
 import { useState } from 'react';
 
-import { useExercises } from './api';
+import { useAuth } from '../auth/useAuth';
+import { useExercises, useSaveExercise } from './api';
+import { ExerciseForm, type ExerciseInput } from './ExerciseForm';
 import type { Exercise, Place } from './model';
 import { homeFriendly } from './library';
 import { MUSCLE_GROUPS, MUSCLE_LABELS, muscleNames } from './muscles';
@@ -76,7 +82,13 @@ function Picker({
   title: string;
 }) {
   const t = useT();
+  const { profile } = useAuth();
   const exercises = useExercises();
+  const save = useSaveExercise();
+  const [toast] = useIonToast();
+  const [creating, setCreating] = useState(false);
+  // Only a trainer adding to their own workouts can add a new exercise (it becomes theirs).
+  const canCreate = profile?.role === 'trainer' && !!trainerId && trainerId === profile.id;
   const [search, setSearch] = useState('');
   const [where, setWhere] = useState<PlaceFilter>(initialPlace);
   const [muscle, setMuscle] = useState<string>(ANY);
@@ -165,7 +177,52 @@ function Picker({
             <p className="ion-padding ion-text-center workout-muted">{t('No exercises match.')}</p>
           )}
         </IonList>
+        {canCreate && (
+          <div className="picker-add-new">
+            <IonText color="medium">
+              <p className="workout-note">{t('Not in the list?')}</p>
+            </IonText>
+            <IonButton fill="outline" onClick={() => setCreating(true)}>
+              <IonIcon icon={addCircleOutline} slot="start" />
+              {search.trim()
+                ? t('Add "{name}" as a new exercise', { name: search.trim() })
+                : t('Add a new exercise')}
+            </IonButton>
+          </div>
+        )}
+        <IonModal isOpen={creating} onDidDismiss={() => setCreating(false)}>
+          <IonHeader>
+            <IonToolbar>
+              <IonTitle>{t('New exercise')}</IonTitle>
+              <IonButtons slot="end">
+                <IonButton onClick={() => setCreating(false)}>{t('Close')}</IonButton>
+              </IonButtons>
+            </IonToolbar>
+          </IonHeader>
+          <IonContent className="ion-padding">
+            {creating && (
+              <ExerciseForm
+                initialName={search.trim()}
+                busy={save.isPending}
+                submitLabel={t('Save to my library and add')}
+                onSubmit={(input) => void createAndPick(input)}
+              />
+            )}
+          </IonContent>
+        </IonModal>
       </IonContent>
     </>
   );
+
+  async function createAndPick(input: ExerciseInput) {
+    if (!canCreate) return;
+    try {
+      const saved = await save.mutateAsync({ ...input, trainer_id: trainerId });
+      setCreating(false);
+      void toast({ message: t('Added to your library'), duration: 1500, position: 'top' });
+      onPick(saved);
+    } catch {
+      void toast({ message: t('Could not save'), duration: 2500, color: 'danger', position: 'top' });
+    }
+  }
 }

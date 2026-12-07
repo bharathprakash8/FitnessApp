@@ -1,19 +1,30 @@
 import {
   IonButton,
+  IonIcon,
   IonInput,
   IonLabel,
   IonSegment,
   IonSegmentButton,
   IonSelect,
   IonSelectOption,
+  IonSpinner,
   IonText,
   IonTextarea,
 } from '@ionic/react';
+import { sparklesOutline } from 'ionicons/icons';
 import { useState, type FormEvent } from 'react';
 
+import { exerciseKey, fetchExerciseDraft, useExercises } from './api';
 import type { Exercise, LogType, Place } from './model';
 import { MUSCLE_GROUPS, MUSCLE_LABELS } from './muscles';
 import { useT } from '../../i18n/i18n';
+
+type AiState =
+  | { kind: 'idle' }
+  | { kind: 'loading' }
+  | { kind: 'filled'; note: string }
+  | { kind: 'unknown'; note: string }
+  | { kind: 'error'; message: string };
 
 export interface ExerciseInput {
   name: string;
@@ -27,18 +38,28 @@ export interface ExerciseInput {
   place: Place;
 }
 
-/** Add or edit an exercise. */
+/**
+ * Add or edit an exercise. For a new exercise, "Fill details with AI" looks the name up and
+ * fills every field; the trainer checks and changes anything before saving.
+ */
 export function ExerciseForm({
   exercise,
+  initialName,
   busy,
+  submitLabel,
   onSubmit,
 }: {
   exercise?: Exercise;
+  /** Name to start with, e.g. what the trainer searched for in the picker. */
+  initialName?: string;
   busy: boolean;
+  submitLabel?: string;
   onSubmit: (input: ExerciseInput) => void;
 }) {
   const t = useT();
-  const [name, setName] = useState(exercise?.name ?? '');
+  const library = useExercises();
+  const [name, setName] = useState(exercise?.name ?? initialName ?? '');
+  const [ai, setAi] = useState<AiState>({ kind: 'idle' });
   const [muscle, setMuscle] = useState(exercise?.muscle_group ?? '');
   const [equipment, setEquipment] = useState(exercise?.equipment ?? '');
   const [logType, setLogType] = useState<LogType>((exercise?.log_type as LogType) ?? 'weights');
@@ -48,6 +69,41 @@ export function ExerciseForm({
   const [secondary, setSecondary] = useState<string[]>(exercise?.secondary_muscles ?? []);
   const [place, setPlace] = useState<Place>((exercise?.place as Place) ?? 'both');
   const [error, setError] = useState<string | null>(null);
+
+  // Same name already in the library (shared or this trainer's)? Warn before adding it twice.
+  const key = exerciseKey(name);
+  const duplicate =
+    !exercise && key.length >= 3
+      ? (library.data ?? []).find((ex) => exerciseKey(ex.name) === key)
+      : undefined;
+
+  async function fillWithAi() {
+    const typed = name.trim();
+    if (typed.length < 2) return setError(t('Type the exercise name first.'));
+    setError(null);
+    setAi({ kind: 'loading' });
+    try {
+      const d = await fetchExerciseDraft(typed);
+      if (!d.recognised) {
+        setAi({ kind: 'unknown', note: d.note });
+        return;
+      }
+      setName(d.name);
+      setMuscle(d.muscle_group);
+      setEquipment(d.equipment);
+      setLogType(d.log_type);
+      setPlace(d.place);
+      setCues(d.cues);
+      setPrimary(d.primary_muscles);
+      setSecondary(d.secondary_muscles);
+      setAi({ kind: 'filled', note: d.note });
+    } catch (e) {
+      setAi({
+        kind: 'error',
+        message: e instanceof Error ? e.message : t('Could not reach the AI. Please try again.'),
+      });
+    }
+  }
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -83,6 +139,61 @@ export function ExerciseForm({
         value={name}
         onIonInput={(e) => setName(String(e.detail.value ?? ''))}
       />
+      {duplicate && (
+        <div className="exercise-ai-note" role="status">
+          {t('Already in the library as "{name}". You can use that one instead.', {
+            name: duplicate.name,
+          })}
+        </div>
+      )}
+      {!exercise && (
+        <div className="exercise-ai">
+          <IonButton
+            fill="outline"
+            expand="block"
+            onClick={() => void fillWithAi()}
+            disabled={ai.kind === 'loading' || name.trim().length < 2}
+          >
+            {ai.kind === 'loading' ? (
+              <>
+                <IonSpinner name="dots" slot="start" />
+                {t('Looking it up…')}
+              </>
+            ) : (
+              <>
+                <IonIcon icon={sparklesOutline} slot="start" />
+                {ai.kind === 'filled' ? t('Ask AI again') : t('Fill details with AI')}
+              </>
+            )}
+          </IonButton>
+          {ai.kind === 'idle' && (
+            <p className="workout-note workout-muted">
+              {t('Type the name, then let the AI fill in muscles, equipment and form cues.')}
+            </p>
+          )}
+          {ai.kind === 'filled' && (
+            <div className="exercise-ai-note" role="status">
+              <strong>{t('Filled in by AI – estimate.')}</strong>{' '}
+              {t('Check every field and change anything that is not right, then save.')}
+              {ai.note && <span> {ai.note}</span>}
+            </div>
+          )}
+          {ai.kind === 'unknown' && (
+            <IonText color="danger" role="alert">
+              <p className="workout-note">
+                {t(
+                  'The AI did not recognise this as an exercise. Check the spelling, or fill in the details yourself.',
+                )}
+              </p>
+            </IonText>
+          )}
+          {ai.kind === 'error' && (
+            <IonText color="danger" role="alert">
+              <p className="workout-note">{ai.message}</p>
+            </IonText>
+          )}
+        </div>
+      )}
       <div className="workout-row">
         <IonInput
           fill="outline"
@@ -173,7 +284,7 @@ export function ExerciseForm({
         </IonText>
       )}
       <IonButton type="submit" expand="block" disabled={busy}>
-        {busy ? t('Saving…') : t('Save exercise')}
+        {busy ? t('Saving…') : (submitLabel ?? t('Save exercise'))}
       </IonButton>
     </form>
   );
