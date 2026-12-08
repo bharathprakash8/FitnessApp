@@ -84,6 +84,7 @@ export interface ExerciseDraft {
   secondary_muscles: string[];
   place: 'gym' | 'home' | 'both';
   log_type: 'weights' | 'bodyweight' | 'timed';
+  category: 'warm_up' | 'workout' | 'stretch' | 'cardio';
   cues: string;
   note: string;
 }
@@ -408,7 +409,9 @@ function useWorkoutLogsFromServer(clientId: string | undefined) {
     queryFn: async (): Promise<LogWithExercise[]> => {
       const { data, error } = await supabase
         .from('workout_logs')
-        .select('*, exercises(id, name, log_type, muscle_group, primary_muscles, secondary_muscles)')
+        .select(
+          '*, exercises(id, name, log_type, muscle_group, primary_muscles, secondary_muscles, category)',
+        )
         .eq('client_id', clientId!)
         .order('performed_on', { ascending: false })
         .order('created_at', { ascending: false })
@@ -442,6 +445,32 @@ export function useLogSet(clientId: string | undefined) {
     },
     onSuccess: (result) =>
       result === 'saved' ? qc.invalidateQueries({ queryKey: logsKey(clientId) }) : undefined,
+  });
+}
+
+/** Change a logged set (reps, kg, minutes). Only sets this person logged (RLS). */
+export function useUpdateLog(clientId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      fields,
+    }: {
+      id: string;
+      fields: Pick<
+        TablesUpdate<'workout_logs'>,
+        'reps' | 'weight_kg' | 'duration_min' | 'machine_kcal'
+      >;
+    }) => {
+      const { data, error } = await supabase
+        .from('workout_logs')
+        .update(fields)
+        .eq('id', id)
+        .select('id');
+      if (error) throw error;
+      if (!data?.length) throw new Error('Not allowed to change this set');
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: logsKey(clientId) }),
   });
 }
 

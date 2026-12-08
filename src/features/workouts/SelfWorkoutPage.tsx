@@ -21,6 +21,7 @@ import { RefreshButton, SyncStatusBar } from '../../components/RefreshButton';
 import { formatDate } from '../../lib/dates';
 import { useAuth } from '../auth/useAuth';
 import { useExercises, useSelfWorkouts, useWorkoutLogs } from './api';
+import { CategorySections } from './CategorySections';
 import { ExerciseLogCard } from './ExerciseLogCard';
 import { ExercisePicker } from './ExercisePicker';
 import type { Exercise, ExerciseSlot } from './model';
@@ -122,18 +123,22 @@ export function SelfWorkoutPage() {
                   <p>{t('Pick an exercise from the library and log your sets.')}</p>
                 </IonText>
               )}
-              {slots.map((slot) => (
-                <ExerciseLogCard
-                  key={slot.id}
-                  slot={slot}
-                  target={{ source: 'self', selfWorkoutId: workout?.id ?? null }}
-                  today={today}
-                  logs={(logs.data ?? []).filter((l) => l.exercise_id === slot.exercise_id)}
-                  onLogged={() =>
-                    slot.rest_seconds && setRest({ seconds: slot.rest_seconds, at: Date.now() })
-                  }
-                />
-              ))}
+              <CategorySections
+                items={slots}
+                exerciseOf={(x) => x.exercises}
+                render={(slot) => (
+                  <ExerciseLogCard
+                    key={slot.id}
+                    slot={slot}
+                    target={{ source: 'self', selfWorkoutId: workout?.id ?? null }}
+                    today={today}
+                    logs={(logs.data ?? []).filter((l) => l.exercise_id === slot.exercise_id)}
+                    onLogged={() =>
+                      slot.rest_seconds && setRest({ seconds: slot.rest_seconds, at: Date.now() })
+                    }
+                  />
+                )}
+              />
               {quick && (
                 <IonButton expand="block" fill="outline" onClick={() => setPicking(true)}>
                   <IonIcon slot="start" icon={add} />

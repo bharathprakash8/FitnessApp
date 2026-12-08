@@ -15,7 +15,15 @@ import { sparklesOutline } from 'ionicons/icons';
 import { useState, type FormEvent } from 'react';
 
 import { exerciseKey, fetchExerciseDraft, useExercises } from './api';
-import type { Exercise, LogType, Place } from './model';
+import {
+  CATEGORIES,
+  CATEGORY_LABELS,
+  categoryOf,
+  type Category,
+  type Exercise,
+  type LogType,
+  type Place,
+} from './model';
 import { MUSCLE_GROUPS, MUSCLE_LABELS } from './muscles';
 import { useT } from '../../i18n/i18n';
 
@@ -36,6 +44,7 @@ export interface ExerciseInput {
   primary_muscles: string[];
   secondary_muscles: string[];
   place: Place;
+  category: Category;
 }
 
 /**
@@ -68,6 +77,7 @@ export function ExerciseForm({
   const [primary, setPrimary] = useState<string[]>(exercise?.primary_muscles ?? []);
   const [secondary, setSecondary] = useState<string[]>(exercise?.secondary_muscles ?? []);
   const [place, setPlace] = useState<Place>((exercise?.place as Place) ?? 'both');
+  const [category, setCategory] = useState<Category>(categoryOf(exercise));
   const [error, setError] = useState<string | null>(null);
 
   // Same name already in the library (shared or this trainer's)? Warn before adding it twice.
@@ -93,6 +103,7 @@ export function ExerciseForm({
       setEquipment(d.equipment);
       setLogType(d.log_type);
       setPlace(d.place);
+      setCategory(d.category);
       setCues(d.cues);
       setPrimary(d.primary_muscles);
       setSecondary(d.secondary_muscles);
@@ -126,6 +137,7 @@ export function ExerciseForm({
       primary_muscles: primary,
       secondary_muscles: secondary.filter((m) => !primary.includes(m)),
       place,
+      category,
     });
   }
 
@@ -212,16 +224,24 @@ export function ExerciseForm({
           onIonInput={(e) => setEquipment(String(e.detail.value ?? ''))}
         />
       </div>
-      <MuscleSelect
-        label={t('Main muscles')}
-        value={primary}
-        onChange={setPrimary}
-      />
+      <MuscleSelect label={t('Main muscles')} value={primary} onChange={setPrimary} />
       <MuscleSelect
         label={t('Helper muscles (count half)')}
         value={secondary}
         onChange={setSecondary}
       />
+      <div>
+        <IonText color="medium">
+          <p className="workout-label">{t('Part of the session')}</p>
+        </IonText>
+        <IonSegment value={category} onIonChange={(e) => setCategory(e.detail.value as Category)}>
+          {CATEGORIES.map((c) => (
+            <IonSegmentButton key={c} value={c}>
+              <IonLabel>{t(CATEGORY_LABELS[c])}</IonLabel>
+            </IonSegmentButton>
+          ))}
+        </IonSegment>
+      </div>
       <div>
         <IonText color="medium">
           <p className="workout-label">{t('Where can it be done?')}</p>

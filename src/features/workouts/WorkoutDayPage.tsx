@@ -19,6 +19,7 @@ import { RefreshButton, SyncStatusBar } from '../../components/RefreshButton';
 import { formatDate } from '../../lib/dates';
 import { useAuth } from '../auth/useAuth';
 import { useActivePlan, useWorkoutLogs } from './api';
+import { CategorySections } from './CategorySections';
 import { ExerciseLogCard } from './ExerciseLogCard';
 import { RestTimer } from './RestTimer';
 import './workouts.css';
@@ -67,18 +68,22 @@ export function WorkoutDayPage() {
               <p className="workout-muted" style={{ marginTop: 0 }}>
                 {formatDate(today)} {t('· sets are saved as you log them')}
               </p>
-              {day.plan_exercises.map((pe) => (
-                <ExerciseLogCard
-                  key={pe.id}
-                  slot={pe}
-                  target={{ source: 'plan', planDayId: day.id }}
-                  today={today}
-                  logs={(logs.data ?? []).filter((l) => l.exercise_id === pe.exercise_id)}
-                  onLogged={() =>
-                    pe.rest_seconds && setRest({ seconds: pe.rest_seconds, at: Date.now() })
-                  }
-                />
-              ))}
+              <CategorySections
+                items={day.plan_exercises}
+                exerciseOf={(x) => x.exercises}
+                render={(pe) => (
+                  <ExerciseLogCard
+                    key={pe.id}
+                    slot={pe}
+                    target={{ source: 'plan', planDayId: day.id }}
+                    today={today}
+                    logs={(logs.data ?? []).filter((l) => l.exercise_id === pe.exercise_id)}
+                    onLogged={() =>
+                      pe.rest_seconds && setRest({ seconds: pe.rest_seconds, at: Date.now() })
+                    }
+                  />
+                )}
+              />
               <IonButton expand="block" onClick={() => router.push('/workouts', 'back')}>
                 {t('Finish workout')}
               </IonButton>

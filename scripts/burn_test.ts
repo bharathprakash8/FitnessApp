@@ -130,3 +130,32 @@ Deno.test('a workout logged while the watch was off is still added to active', (
   eq(b.workoutAdded, 150, 'workout added');
   eq(b.total, 700 + 150 + 1900, 'total');
 });
+
+const setLog = (over: Record<string, unknown>) =>
+  ({
+    performed_on: '2026-11-10',
+    performed_at: null,
+    machine_kcal: null,
+    reps: null,
+    weight_kg: null,
+    duration_min: null,
+    exercises: { name: 'Jumping jack', log_type: 'timed', muscle_group: 'Cardio' },
+    ...over,
+  }) as unknown as Input['dayLogs'][number];
+
+Deno.test('a timed exercise counted in reps is about one set, not zero', () => {
+  // Cardio MET 7 x 80 kg x 2.5 min = 23 kcal (no watch data that day).
+  const b = burn(null, 1, { dayLogs: [setLog({ reps: 30 })] });
+  eq(b.active, 23, 'active');
+});
+
+Deno.test('a timed exercise in minutes still uses its minutes', () => {
+  // 7 x 80 x 10/60 = 93 kcal.
+  eq(burn(null, 1, { dayLogs: [setLog({ duration_min: 10 })] }).active, 93, 'active');
+});
+
+Deno.test('a weights set is 2.5 minutes at MET 5, scaled by body weight', () => {
+  const l = setLog({ reps: 10, weight_kg: 40, exercises: { name: 'Squat', log_type: 'weights', muscle_group: 'Legs' } });
+  eq(burn(null, 1, { dayLogs: [l] }).active, 17, '80 kg'); // 5 x 80 x 2.5/60 = 16.7
+  eq(burn(null, 1, { dayLogs: [l], weightKg: 60 }).active, 13, '60 kg'); // 12.5
+});

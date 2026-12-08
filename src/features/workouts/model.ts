@@ -12,7 +12,7 @@ export type PlanFull = WorkoutPlan & { plan_days: PlanDayFull[] };
 
 export type LogWithExercise = WorkoutLog & {
   exercises: Pick<Exercise, 'id' | 'name' | 'log_type' | 'muscle_group'> &
-    Partial<Pick<Exercise, 'primary_muscles' | 'secondary_muscles'>>;
+    Partial<Pick<Exercise, 'primary_muscles' | 'secondary_muscles' | 'category'>>;
 };
 
 export type WorkoutTemplate = Tables<'workout_templates'>;
@@ -24,6 +24,33 @@ export type WeekPlan = Tables<'week_plans'>;
 export type WeekPlanDayFull = Tables<'week_plan_days'> & { workout_templates: WorkoutTemplateFull };
 export type WeekPlanFull = WeekPlan & { week_plan_days: WeekPlanDayFull[] };
 export type Place = 'gym' | 'home' | 'both';
+
+/** Each workout is split into these parts, shown in this order. */
+export const CATEGORIES = ['warm_up', 'workout', 'stretch', 'cardio'] as const;
+export type Category = (typeof CATEGORIES)[number];
+export const CATEGORY_LABELS: Record<Category, string> = {
+  warm_up: 'Warm-up',
+  workout: 'Workout',
+  stretch: 'Stretch',
+  cardio: 'Cardio',
+};
+
+export function categoryOf(ex: { category?: string | null } | null | undefined): Category {
+  return (CATEGORIES as readonly string[]).includes(ex?.category ?? '')
+    ? (ex!.category as Category)
+    : 'workout';
+}
+
+/**
+ * Items split into Warm-up, Workout, Stretch, Cardio (in that order), keeping each part's own
+ * order. Parts with nothing in them are left out.
+ */
+export function byCategory<T>(items: T[], exerciseOf: (item: T) => { category?: string | null }) {
+  return CATEGORIES.map((category) => ({
+    category,
+    items: items.filter((it) => categoryOf(exerciseOf(it)) === category),
+  })).filter((g) => g.items.length > 0);
+}
 
 /** Days and their exercises in display order. */
 export function sortPlan(plan: PlanFull): PlanFull {
@@ -61,6 +88,8 @@ export function formatSet(
   log: Pick<WorkoutLog, 'reps' | 'weight_kg' | 'duration_min'> & { machine_kcal?: number | null },
   type: string,
 ) {
+  // A timed exercise can also be logged as reps (no minutes).
+  if (type === 'timed' && log.duration_min == null && log.reps != null) return `${log.reps} reps`;
   if (type === 'timed')
     return `${trim(log.duration_min ?? 0)} min${log.machine_kcal != null ? ` (${log.machine_kcal} kcal)` : ''}`;
   if (type === 'bodyweight') return `${log.reps ?? 0} reps`;
@@ -143,7 +172,8 @@ export function doneInWeek(logs: LogRef[], monday: string): Set<string> {
   const sunday = addDays(monday, 6);
   const done = new Set<string>();
   for (const l of logs) {
-    if (l.plan_day_id && l.performed_on >= monday && l.performed_on <= sunday) done.add(l.plan_day_id);
+    if (l.plan_day_id && l.performed_on >= monday && l.performed_on <= sunday)
+      done.add(l.plan_day_id);
   }
   return done;
 }
@@ -236,7 +266,13 @@ export function todaysWorkout(
       catchUp,
     };
   } else {
-    base = { rest: false, byCoach: false, restDay: false, next: nextDay(days, logs, today), catchUp: [] };
+    base = {
+      rest: false,
+      byCoach: false,
+      restDay: false,
+      next: nextDay(days, logs, today),
+      catchUp: [],
+    };
   }
 
   if (coachPlan?.kind === 'rest') return { ...base, rest: true, byCoach: true };
@@ -312,16 +348,20 @@ export function groupByDate(logs: LogWithExercise[]) {
       list.push(l);
       byExercise.set(key, list);
     }
+    const groups = byCategory([...byExercise.entries()], ([, sets]) => sets[0]!.exercises);
     return {
       date,
-      exercises: [...byExercise.entries()].map(([key, sets]) => ({
-        key,
-        name: sets[0]!.exercises.name,
-        type: sets[0]!.exercises.log_type,
-        self: sets[0]!.source === 'self',
-        byTrainer: sets.some((x) => x.logged_by != null && x.logged_by !== x.client_id),
-        sets: sets.sort((a, b) => a.set_number - b.set_number),
-      })),
+      exercises: groups
+        .flatMap((g) => g.items)
+        .map(([key, sets]) => ({
+          key,
+          name: sets[0]!.exercises.name,
+          type: sets[0]!.exercises.log_type,
+          category: categoryOf(sets[0]!.exercises),
+          self: sets[0]!.source === 'self',
+          byTrainer: sets.some((x) => x.logged_by != null && x.logged_by !== x.client_id),
+          sets: sets.sort((a, b) => a.set_number - b.set_number),
+        })),
     };
   });
 }

@@ -70,7 +70,9 @@ export function ClientWorkoutsTab({ client }: { client: Profile }) {
   function stopPlan() {
     void alert({
       header: t('End this plan?'),
-      message: t('{name} will have no plan until you give a new one. Their history is kept.', { name }),
+      message: t('{name} will have no plan until you give a new one. Their history is kept.', {
+        name,
+      }),
       buttons: [
         { text: t('Cancel'), role: 'cancel' },
         {
@@ -79,7 +81,11 @@ export function ClientWorkoutsTab({ client }: { client: Profile }) {
           handler: () =>
             end.mutate(client.id, {
               onError: () =>
-                void toast({ message: t('Could not change the plan'), duration: 2500, color: 'danger' }),
+                void toast({
+                  message: t('Could not change the plan'),
+                  duration: 2500,
+                  color: 'danger',
+                }),
             }),
         },
       ],
@@ -109,7 +115,9 @@ export function ClientWorkoutsTab({ client }: { client: Profile }) {
           {plan && !weekly && (
             <IonText color="medium">
               <p className="trainer-note">
-                {t('An older plan: days follow each other in order. Give a weekly plan to use weekdays.')}
+                {t(
+                  'An older plan: days follow each other in order. Give a weekly plan to use weekdays.',
+                )}
               </p>
             </IonText>
           )}
@@ -162,7 +170,12 @@ export function ClientWorkoutsTab({ client }: { client: Profile }) {
         {t('Log a workout for them')}
       </IonButton>
       <h3>{t('Logged workouts')}</h3>
-      <WorkoutHistoryList logs={logs.data ?? []} emptyText={t('No workouts logged yet.')} limitDays={30} />
+      <WorkoutHistoryList
+        logs={logs.data ?? []}
+        emptyText={t('No workouts logged yet.')}
+        limitDays={30}
+        changeLink={(date) => `/trainer/clients/${client.id}/log?on=${date}`}
+      />
     </>
   );
 }
@@ -227,7 +240,15 @@ function TrainingSetup({ client }: { client: Profile }) {
 }
 
 /** Pick one of your weekly plans and give this client their own copy. */
-function GiveWeekPlan({ client, today, hasPlan }: { client: Profile; today: string; hasPlan: boolean }) {
+function GiveWeekPlan({
+  client,
+  today,
+  hasPlan,
+}: {
+  client: Profile;
+  today: string;
+  hasPlan: boolean;
+}) {
   const t = useT();
   const { profile: me } = useAuth();
   const weeks = useWeekPlans(me?.id);
@@ -267,7 +288,12 @@ function GiveWeekPlan({ client, today, hasPlan }: { client: Profile; today: stri
   async function give() {
     if (!weekId) return;
     try {
-      await assign.mutateAsync({ weekPlanId: weekId, clientIds: [client.id], startDate: start, weeks: null });
+      await assign.mutateAsync({
+        weekPlanId: weekId,
+        clientIds: [client.id],
+        startDate: start,
+        weeks: null,
+      });
       void toast({ message: t('Weekly plan given'), duration: 1500, position: 'top' });
       setOpen(false);
       setWeekId(null);

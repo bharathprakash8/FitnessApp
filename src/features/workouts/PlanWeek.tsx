@@ -1,4 +1,13 @@
-import { IonButton, IonIcon, IonItem, IonLabel, IonList, IonSegment, IonSegmentButton } from '@ionic/react';
+import {
+  IonButton,
+  IonIcon,
+  IonInput,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonSelect,
+  IonSelectOption,
+} from '@ionic/react';
 import { chevronBack, chevronForward } from 'ionicons/icons';
 import { useState } from 'react';
 
@@ -7,6 +16,7 @@ import { plural, useT } from '../../i18n/i18n';
 import {
   addDays,
   isWeeklyPlan,
+  weekdayOf,
   weekStart,
   weekView,
   WEEKDAY_LONG,
@@ -18,7 +28,14 @@ import {
   type PlanWindow,
 } from './model';
 import { MuscleProgress } from './MuscleMap';
-import { addSets, emptyLoad, muscleProgress, plannedLoad } from './muscles';
+import {
+  addSets,
+  DEFAULT_WEEKLY_SETS,
+  emptyLoad,
+  muscleProgress,
+  plannedLoad,
+  type MuscleKey,
+} from './muscles';
 import './muscleMap.css';
 
 const MARK: Record<DayStatus, string> = {
@@ -107,10 +124,14 @@ export function WeekStrip({
         <span>– {t('rest')}</span>
       </div>
       {window && window.start_date > monday && window.start_date <= addDays(monday, 6) && (
-        <p className="workout-muted">{t('Plan starts {date}', { date: formatDate(window.start_date) })}</p>
+        <p className="workout-muted">
+          {t('Plan starts {date}', { date: formatDate(window.start_date) })}
+        </p>
       )}
       {window?.end_date && window.end_date >= monday && window.end_date <= addDays(monday, 6) && (
-        <p className="workout-muted">{t('Plan ends {date}', { date: formatDate(window.end_date) })}</p>
+        <p className="workout-muted">
+          {t('Plan ends {date}', { date: formatDate(window.end_date) })}
+        </p>
       )}
       {sel && (
         <IonList inset style={{ margin: '4px 0 12px' }}>
@@ -147,9 +168,18 @@ export function WeekStrip({
   );
 }
 
+type Period = 'today' | 'this' | 'last' | 'custom';
+
+/** Days between two 'YYYY-MM-DD' dates, both counted. */
+const daysIn = (from: string, to: string) =>
+  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000) + 1;
+
+const MAX_DAYS = 92;
+
 /**
- * Muscle progress for this or last week: sets done (from logs, any kind) against what the
- * weekly plan asks for. Without a weekly plan, 100% is the standard weekly target.
+ * Muscles worked over a period the trainer or client picks: today, this week, last week or
+ * their own dates. Sets done (from logs, any kind) against what the weekly plan asks for on
+ * those days; without a weekly plan, 100% is the standard weekly target spread over the days.
  */
 export function WeekMuscles({
   plan,
@@ -161,35 +191,117 @@ export function WeekMuscles({
   today: string;
 }) {
   const t = useT();
-  const [which, setWhich] = useState<'this' | 'last'>('this');
-  const monday = addDays(weekStart(today), which === 'this' ? 0 : -7);
-  const sunday = addDays(monday, 6);
+  const [period, setPeriod] = useState<Period>('this');
+  const monday = weekStart(today);
+  const [from, setFrom] = useState(addDays(today, -13));
+  const [to, setTo] = useState(today);
+
+  const customOk = from <= to && to <= today && daysIn(from, to) <= MAX_DAYS;
+  const range: [string, string] | null =
+    period === 'today'
+      ? [today, today]
+      : period === 'this'
+        ? [monday, today]
+        : period === 'last'
+          ? [addDays(monday, -7), addDays(monday, -1)]
+          : customOk
+            ? [from, to]
+            : null;
+
   const done = emptyLoad();
-  for (const l of logs) {
-    if (l.performed_on >= monday && l.performed_on <= sunday) addSets(done, l.exercises, 1);
+  let planned: Record<MuscleKey, number> | null = null;
+  if (range) {
+    const [a, b] = range;
+    for (const l of logs) {
+      if (l.performed_on >= a && l.performed_on <= b) addSets(done, l.exercises, 1);
+    }
+    // This week counts the whole week's plan, so the % shows how far through the week they are.
+    const [pa, pb] = period === 'this' ? [monday, addDays(monday, 6)] : range;
+    if (plan && isWeeklyPlan(plan)) {
+      planned = emptyLoad();
+      for (let d = pa; d <= pb; d = addDays(d, 1)) {
+        const wd = weekdayOf(d);
+        const items = plan.plan_days
+          .filter((x) => x.weekday === wd)
+          .flatMap((x) => x.plan_exercises);
+        const load = plannedLoad(items);
+        for (const k of Object.keys(load) as MuscleKey[]) planned[k] += load[k];
+      }
+    } else {
+      const share = daysIn(pa, pb) / 7;
+      planned = emptyLoad();
+      for (const k of Object.keys(planned) as MuscleKey[]) planned[k] = DEFAULT_WEEKLY_SETS * share;
+    }
   }
-  const planned =
-    plan && isWeeklyPlan(plan)
-      ? plannedLoad(plan.plan_days.filter((d) => d.weekday != null).flatMap((d) => d.plan_exercises))
-      : null;
+
+  const label =
+    period === 'today'
+      ? t('today')
+      : period === 'this'
+        ? t('this week')
+        : period === 'last'
+          ? t('last week')
+          : t('these dates');
+
   return (
     <div>
-      <IonSegment
-        value={which}
-        onIonChange={(e) => setWhich(e.detail.value as 'this' | 'last')}
-        style={{ marginBottom: 8 }}
+      <IonSelect
+        fill="outline"
+        label={t('Show')}
+        labelPlacement="stacked"
+        interface="action-sheet"
+        interfaceOptions={{ header: t('Muscles worked') }}
+        value={period}
+        onIonChange={(e) => setPeriod(e.detail.value as Period)}
       >
-        <IonSegmentButton value="this">
-          <IonLabel>{t('This week')}</IonLabel>
-        </IonSegmentButton>
-        <IonSegmentButton value="last">
-          <IonLabel>{t('Last week')}</IonLabel>
-        </IonSegmentButton>
-      </IonSegment>
-      <MuscleProgress
-        rows={muscleProgress(done, planned)}
-        emptyText={t('No sets logged this week yet.')}
-      />
+        <IonSelectOption value="today">
+          {t('Today')} ({formatDate(today)})
+        </IonSelectOption>
+        <IonSelectOption value="this">
+          {t('This week')} ({formatDate(monday)} – {formatDate(addDays(monday, 6))})
+        </IonSelectOption>
+        <IonSelectOption value="last">
+          {t('Last week')} ({formatDate(addDays(monday, -7))} – {formatDate(addDays(monday, -1))})
+        </IonSelectOption>
+        <IonSelectOption value="custom">{t('Choose dates…')}</IonSelectOption>
+      </IonSelect>
+      {period === 'custom' && (
+        <div className="workout-row mm-dates">
+          <IonInput
+            fill="outline"
+            type="date"
+            label={t('From')}
+            labelPlacement="stacked"
+            value={from}
+            max={today}
+            onIonChange={(e) => e.detail.value && setFrom(String(e.detail.value))}
+          />
+          <IonInput
+            fill="outline"
+            type="date"
+            label={t('To')}
+            labelPlacement="stacked"
+            value={to}
+            max={today}
+            onIonChange={(e) => e.detail.value && setTo(String(e.detail.value))}
+          />
+        </div>
+      )}
+      {period === 'custom' && !customOk ? (
+        <p className="workout-muted">
+          {from > to
+            ? t('“From” must be on or before “To”.')
+            : to > today
+              ? t('Pick dates up to today.')
+              : t('Pick up to {n} days.', { n: MAX_DAYS })}
+        </p>
+      ) : (
+        <MuscleProgress
+          rows={muscleProgress(done, planned)}
+          periodLabel={label}
+          emptyText={t('No sets logged {period}.', { period: label })}
+        />
+      )}
     </div>
   );
 }

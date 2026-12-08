@@ -23,16 +23,17 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { add } from 'ionicons/icons';
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 
 import { RefreshButton, SyncStatusBar } from '../../components/RefreshButton';
 import { formatDate } from '../../lib/dates';
 import { useAuth } from '../auth/useAuth';
 import { useProfileById } from '../profile/api';
 import { useActivePlan, useExercises, useWorkoutLogs } from '../workouts/api';
+import { CategorySections } from '../workouts/CategorySections';
 import { ExerciseLogCard } from '../workouts/ExerciseLogCard';
 import { ExercisePicker } from '../workouts/ExercisePicker';
-import type { Exercise, ExerciseSlot } from '../workouts/model';
+import type { Exercise, ExerciseSlot, LogWithExercise } from '../workouts/model';
 import { cachedClient } from './api';
 import './trainer.css';
 import { useT } from '../../i18n/i18n';
@@ -46,6 +47,30 @@ function localInputValue(d: Date) {
 }
 
 const isFuture = (d: Date) => d.getTime() > Date.now() + 5 * 60000;
+
+/**
+ * Start time when opening a day: now for today; for an earlier day the time the trainer
+ * logged that day (so changes keep the same time), else 7 am.
+ */
+function startFor(on: string | null, logs: LogWithExercise[], trainerId: string | undefined) {
+  const now = new Date();
+  if (!on || !/^\d{4}-\d{2}-\d{2}$/.test(on)) return localInputValue(now);
+  const first = logs
+    .filter((l) => l.performed_on === on && l.logged_by === trainerId && l.performed_at)
+    .map((l) => new Date(l.performed_at!))
+    .sort((a, b) => a.getTime() - b.getTime())[0];
+  const value = first ? localInputValue(first) : `${on}T07:00`;
+  return value.slice(0, 10) === on && new Date(value) <= now ? value : localInputValue(now);
+}
+
+/** The plan day the trainer logged on that date, if they used the plan. */
+function planDayFor(on: string, logs: LogWithExercise[], trainerId: string | undefined) {
+  const l = logs.find(
+    (x) =>
+      x.performed_on === on && x.logged_by === trainerId && x.source === 'plan' && x.plan_day_id,
+  );
+  return l ? l.plan_day_id! : OTHER;
+}
 
 const quickSlot = (ex: Exercise): ExerciseSlot => ({
   id: ex.id,
@@ -73,8 +98,13 @@ export function LogClientWorkoutPage() {
   const active = useActivePlan(id);
   const logs = useWorkoutLogs(id);
   const exercises = useExercises();
-  const [when, setWhen] = useState(() => localInputValue(new Date()));
-  const [dayId, setDayId] = useState<string>();
+  // "?on=2026-12-07" opens an earlier day to change or remove what was logged.
+  const on = new URLSearchParams(useLocation().search).get('on');
+  // Worked out once the logs are in (the page shows a spinner until then).
+  const [whenInput, setWhen] = useState<string | null>(null);
+  const [dayInput, setDayId] = useState<string>();
+  const when = whenInput ?? startFor(on, logs.data ?? [], me?.id);
+  const dayId = dayInput ?? (on && logs.data ? planDayFor(on, logs.data, me?.id) : undefined);
   const [picking, setPicking] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
 
@@ -88,15 +118,16 @@ export function LogClientWorkoutPage() {
 
   const slots = planDay ? planDay.plan_exercises : otherSlots();
 
-  // Exercises the trainer logged outside the plan that day, then the ones picked now.
+  // Newest on top: exercises just picked (not logged yet), then the ones logged outside the
+  // plan that day, the most recently logged first.
   function otherSlots(): ExerciseSlot[] {
     const ids = [
       ...new Set([
+        ...[...picked].reverse(),
         ...(logs.data ?? [])
           .filter((l) => l.performed_on === day && l.source === 'trainer')
-          .reverse()
+          .sort((a, b) => b.created_at.localeCompare(a.created_at))
           .map((l) => l.exercise_id),
-        ...picked,
       ]),
     ];
     const byId = new Map((exercises.data ?? []).map((ex) => [ex.id, ex]));
@@ -198,26 +229,30 @@ export function LogClientWorkoutPage() {
                     <p>{t('Add the exercises they did and log the sets.')}</p>
                   </IonText>
                 )}
-                {slots.map((slot) => (
-                  <ExerciseLogCard
-                    key={`${day}:${slot.id}`}
-                    slot={slot}
-                    target={
-                      planDay ? { source: 'plan', planDayId: planDay.id } : { source: 'trainer' }
-                    }
-                    today={day}
-                    clientId={id}
-                    startedAt={startedAt}
-                    logs={(logs.data ?? []).filter((l) => l.exercise_id === slot.exercise_id)}
-                    onLogged={() => undefined}
-                  />
-                ))}
                 {!planDay && (
                   <IonButton expand="block" fill="outline" onClick={() => setPicking(true)}>
                     <IonIcon slot="start" icon={add} />
                     {t('Add exercise')}
                   </IonButton>
                 )}
+                <CategorySections
+                  items={slots}
+                  exerciseOf={(slot) => slot.exercises}
+                  render={(slot) => (
+                    <ExerciseLogCard
+                      key={`${day}:${slot.id}`}
+                      slot={slot}
+                      target={
+                        planDay ? { source: 'plan', planDayId: planDay.id } : { source: 'trainer' }
+                      }
+                      today={day}
+                      clientId={id}
+                      startedAt={startedAt}
+                      logs={(logs.data ?? []).filter((l) => l.exercise_id === slot.exercise_id)}
+                      onLogged={() => undefined}
+                    />
+                  )}
+                />
                 <IonButton expand="block" onClick={() => router.goBack()}>
                   {t('Done')}
                 </IonButton>

@@ -564,6 +564,7 @@ export type Database = {
       exercises: {
         Row: {
           created_at: string
+          category: string
           cues: string | null
           demo_url: string | null
           equipment: string | null
@@ -580,6 +581,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          category?: string
           cues?: string | null
           demo_url?: string | null
           equipment?: string | null
@@ -596,6 +598,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          category?: string
           cues?: string | null
           demo_url?: string | null
           equipment?: string | null

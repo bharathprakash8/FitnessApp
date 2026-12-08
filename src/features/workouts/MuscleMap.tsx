@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react';
 
-import { useT } from '../../i18n/i18n';
+import { plural, useT } from '../../i18n/i18n';
 import {
   formatSets,
   MUSCLE_LABELS,
@@ -36,7 +36,9 @@ const FRONT: Partial<Record<MuscleKey, { side?: Shape[]; centre?: Shape[] }>> = 
   obliques: { side: [<path key="o" d="M51 68 L45 66 Q42 88 47 112 L51 110 Z" />] },
   abductors: { side: [<ellipse key="ab" cx="43" cy="125" rx="4" ry="8" />] },
   quads: {
-    side: [<path key="q" d="M48 124 Q41 128 41 150 Q42 172 48 180 Q53 172 54 150 Q55 132 52 124 Z" />],
+    side: [
+      <path key="q" d="M48 124 Q41 128 41 150 Q42 172 48 180 Q53 172 54 150 Q55 132 52 124 Z" />,
+    ],
   },
   adductors: {
     side: [<path key="ad" d="M56 124 L53 126 Q52 140 55 156 L58 150 Q59 135 58 124 Z" />],
@@ -51,7 +53,9 @@ const BACK: Partial<Record<MuscleKey, { side?: Shape[]; centre?: Shape[] }>> = {
     side: [<ellipse key="s" cx="34.5" cy="51" rx="4.5" ry="8" transform="rotate(10 34.5 51)" />],
   },
   upper_back: { side: [<path key="u" d="M58 59 L52 48 L46 52 Q46 64 52 72 L58 71 Z" />] },
-  lats: { side: [<path key="l" d="M45 58 Q40 76 46 94 L54 101 L55 92 Q50 82 51 74 Q46 66 45 58 Z" />] },
+  lats: {
+    side: [<path key="l" d="M45 58 Q40 76 46 94 L54 101 L55 92 Q50 82 51 74 Q46 66 45 58 Z" />],
+  },
   lower_back: { centre: [<rect key="lb" x="53.5" y="80" width="13" height="28" rx="4" />] },
   triceps: {
     side: [<ellipse key="tr" cx="33.5" cy="72" rx="5.5" ry="11" transform="rotate(5 33.5 72)" />],
@@ -175,7 +179,16 @@ export function MuscleMap({
 }
 
 /** Week progress: body map + one bar per muscle (done of target sets). */
-export function MuscleProgress({ rows, emptyText }: { rows: MuscleRow[]; emptyText?: string }) {
+export function MuscleProgress({
+  rows,
+  emptyText,
+  periodLabel,
+}: {
+  rows: MuscleRow[];
+  emptyText?: string;
+  /** "this week", "today", "these dates" … */
+  periodLabel?: string;
+}) {
   const t = useT();
   const [selected, setSelected] = useState<MuscleKey | null>(null);
   const shown = rows
@@ -191,12 +204,17 @@ export function MuscleProgress({ rows, emptyText }: { rows: MuscleRow[]; emptyTe
     <div className="mm-wrap">
       {overall != null && (
         <p className="mm-overall">
-          <strong>{Math.round(overall * 100)}%</strong> {t("of this week's planned muscle work done")}
+          <strong>{Math.round(overall * 100)}%</strong>{' '}
+          {t('of the planned muscle work for {period} done', {
+            period: periodLabel ?? t('this week'),
+          })}
         </p>
       )}
       <MuscleMap intensity={intensity} selected={selected} onSelect={setSelected} />
       {shown.length === 0 ? (
-        emptyText ? <p className="workout-muted ion-text-center">{emptyText}</p> : null
+        emptyText ? (
+          <p className="workout-muted ion-text-center">{emptyText}</p>
+        ) : null
       ) : (
         <ul className="mm-list">
           {shown.map((r) => (
@@ -212,7 +230,7 @@ export function MuscleProgress({ rows, emptyText }: { rows: MuscleRow[]; emptyTe
               <span className="mm-row-value">
                 {r.target
                   ? `${Math.round((r.pct ?? 0) * 100)}%`
-                  : t('{n} sets', { n: formatSets(r.done) })}
+                  : plural(r.done, '{n} set', '{n} sets', { n: formatSets(r.done) })}
               </span>
               {selected === r.key && (
                 <span className="mm-row-detail">
@@ -221,7 +239,7 @@ export function MuscleProgress({ rows, emptyText }: { rows: MuscleRow[]; emptyTe
                         done: formatSets(r.done),
                         target: formatSets(r.target),
                       })
-                    : t('Not in the plan this week')}
+                    : t('Not in the plan for {period}', { period: periodLabel ?? t('this week') })}
                 </span>
               )}
             </li>
@@ -244,9 +262,7 @@ export function MusclePreview({ load }: { load: Record<MuscleKey, number> }) {
     <div className="mm-wrap mm-preview">
       <MuscleMap intensity={relativeIntensity(load)} />
       <p className="mm-foot">
-        {top
-          .map(([k, v]) => `${t(MUSCLE_LABELS[k])} ${formatSets(v)}`)
-          .join(' · ')}{' '}
+        {top.map(([k, v]) => `${t(MUSCLE_LABELS[k])} ${formatSets(v)}`).join(' · ')}{' '}
         {t('(sets, helpers count half)')}
       </p>
     </div>

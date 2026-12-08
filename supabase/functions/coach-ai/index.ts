@@ -454,7 +454,11 @@ local name), give the standard details. Be accurate and conservative.
 - place: gym (needs gym machines, barbell, cable or a rack), home (bodyweight, mat, band,
   dumbbells, stepper or chair only) or both.
 - log_type: weights (logged as kg x reps), bodyweight (reps only) or timed (minutes: cardio,
-  holds, yoga, stretching).
+  holds, yoga, stretching). Holds and timed moves can also be counted in reps; pick the usual one.
+- category: which part of a session it belongs to: warm_up (dynamic warm-up moves, light
+  mobility, Surya namaskar), workout (strength and main exercises), stretch (static stretches,
+  yoga poses, cool-down, breathing) or cardio (walking, running, cycling, skipping, machines,
+  jumping jacks).
 - cues: 2-3 short sentences on how to do it safely with good form, plain Indian English.
 - note: one short line for the trainer if anything needs checking, else empty.
 No medical advice. Return only JSON matching the schema.`;
@@ -470,12 +474,13 @@ const EXERCISE_SCHEMA = {
     secondary_muscles: { type: 'array', items: { type: 'string', enum: [...MUSCLE_KEYS] } },
     place: { type: 'string', enum: ['gym', 'home', 'both'] },
     log_type: { type: 'string', enum: ['weights', 'bodyweight', 'timed'] },
+    category: { type: 'string', enum: ['warm_up', 'workout', 'stretch', 'cardio'] },
     cues: { type: 'string' },
     note: { type: 'string' },
   },
   required: [
     'recognised', 'name', 'muscle_group', 'equipment', 'primary_muscles',
-    'secondary_muscles', 'place', 'log_type', 'cues', 'note',
+    'secondary_muscles', 'place', 'log_type', 'category', 'cues', 'note',
   ],
 };
 
@@ -488,6 +493,7 @@ const ExerciseOut = z.object({
   secondary_muscles: z.array(z.string()),
   place: z.enum(['gym', 'home', 'both']),
   log_type: z.enum(['weights', 'bodyweight', 'timed']),
+  category: z.enum(['warm_up', 'workout', 'stretch', 'cardio']),
   cues: z.string(),
   note: z.string(),
 });
@@ -535,6 +541,7 @@ async function exerciseDraft(
     secondary_muscles: keys(x.secondary_muscles, 8).filter((k) => !primary.includes(k)),
     place: x.place,
     log_type: x.log_type,
+    category: x.category,
     cues: tidy(x.cues, 1000),
     note: tidy(x.note, 200),
   };

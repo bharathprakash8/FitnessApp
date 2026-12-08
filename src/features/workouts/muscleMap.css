@@ -222,3 +222,7 @@ button.wk-day {
   font: inherit;
   font-size: 0.72rem;
 }
+
+.mm-dates {
+  margin-top: 8px;
+}

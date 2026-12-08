@@ -207,3 +207,56 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Timed exercise: count in minutes or reps */
+.workout-count-by {
+  margin: 4px 0 2px;
+}
+
+.workout-editing {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ion-color-primary);
+}
+
+.workout-set-actions {
+  display: flex;
+  flex: none;
+}
+
+.workout-sets li.workout-set-editing {
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+  border-radius: 8px;
+}
+
+/* Warm-up / Workout / Stretch / Cardio headings */
+.workout-part {
+  margin: 18px 4px 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ion-color-medium);
+}
+
+.workout-part-small {
+  margin: 10px 0 4px;
+  font-size: 0.72rem;
+}
+
+.workout-card .workout-part-small:first-child {
+  margin-top: 0;
+}
+
+.workout-history-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 4px;
+}
+
+.workout-history-head ion-button {
+  margin: 0;
+}

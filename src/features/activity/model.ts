@@ -32,12 +32,19 @@ function metFor(log: LogWithExercise): number {
 
 const MINUTES_PER_SET = 2.5; // work + rest
 
+/**
+ * Minutes one logged set took: a timed set's own minutes; a set counted in reps (also a timed
+ * exercise logged as reps) about MINUTES_PER_SET.
+ */
+export function setMinutes(l: Pick<LogWithExercise, 'duration_min'>): number {
+  return l.duration_min != null ? Number(l.duration_min) : MINUTES_PER_SET;
+}
+
 /** Calories for one logged set: the machine's number if given, else MET × kg × hours. */
 export function logKcal(l: LogWithExercise, weightKg: number | null): number {
   if (l.machine_kcal != null) return l.machine_kcal;
   if (!weightKg) return 0;
-  const minutes = l.exercises.log_type === 'timed' ? Number(l.duration_min ?? 0) : MINUTES_PER_SET;
-  return metFor(l) * weightKg * (minutes / 60);
+  return metFor(l) * weightKg * (setMinutes(l) / 60);
 }
 
 /** Active calories from a day's logged sets. */
@@ -63,7 +70,7 @@ function hoursOf(l: LogWithExercise, timeZone: string): number[] | null {
   if (!l.performed_at) return null;
   const end = new Date(l.performed_at);
   if (localDay(end, timeZone) !== l.performed_on) return null; // older logs: time unknown
-  const minutes = l.exercises.log_type === 'timed' ? Number(l.duration_min ?? 0) : 0;
+  const minutes = l.duration_min != null ? Number(l.duration_min) : 0;
   const first = localHour(new Date(end.getTime() - minutes * 60000), timeZone);
   const last = localHour(end, timeZone);
   const hours: number[] = [];

@@ -7,14 +7,18 @@ import {
   IonCardTitle,
   IonIcon,
   IonInput,
+  IonLabel,
+  IonSegment,
+  IonSegmentButton,
+  useIonAlert,
   useIonToast,
 } from '@ionic/react';
-import { checkmarkCircle, closeCircleOutline } from 'ionicons/icons';
+import { checkmarkCircle, closeCircleOutline, createOutline } from 'ionicons/icons';
 import { useState } from 'react';
 
 import { formatDate } from '../../lib/dates';
 import { useAuth } from '../auth/useAuth';
-import { useDeleteLog, useLogSet } from './api';
+import { useDeleteLog, useLogSet, useUpdateLog } from './api';
 import {
   formatSet,
   prescription,
@@ -62,6 +66,8 @@ export function ExerciseLogCard({
   const owner = clientId ?? profile?.id;
   const logSet = useLogSet(owner);
   const deleteLog = useDeleteLog(owner);
+  const updateLog = useUpdateLog(owner);
+  const [alert] = useIonAlert();
   // Each person can remove only the sets they logged (sets waiting offline have no logger yet).
   const canDelete = (l: LogWithExercise) =>
     'offline' in l || (l.logged_by ?? l.client_id) === profile?.id;
@@ -72,6 +78,8 @@ export function ExerciseLogCard({
   const todaySets = logs
     .filter((l) => l.performed_on === today && mine(l))
     .sort((a, b) => a.set_number - b.set_number);
+  // Newest set on top, so the one just logged is always in view.
+  const shownSets = [...todaySets].reverse();
   const lastDate = logs.find((l) => l.performed_on < today)?.performed_on;
   const lastSets = lastDate
     ? logs.filter((l) => l.performed_on === lastDate).sort((a, b) => a.set_number - b.set_number)
@@ -85,22 +93,124 @@ export function ExerciseLogCard({
   const [reps, setReps] = useState('');
   const [mins, setMins] = useState('');
   const [machineKcal, setMachineKcal] = useState('');
-  const kgValue = kg || (guide?.weight_kg?.toString() ?? '');
-  const repsValue = reps || (guide?.reps?.toString() ?? '');
-  const minsValue = mins || (guide?.duration_min?.toString() ?? '');
+  // Timed exercises can be counted in minutes or in reps (e.g. 20 jumping jacks).
+  const [countBy, setCountBy] = useState<'minutes' | 'reps'>(() =>
+    type === 'timed' && guide && guide.duration_min == null && guide.reps != null
+      ? 'reps'
+      : 'minutes',
+  );
+  const timedMinutes = type === 'timed' && countBy === 'minutes';
+  const withReps = type !== 'timed' || countBy === 'reps';
+  // A set being changed (its values are in the boxes above).
+  const [editing, setEditing] = useState<LogWithExercise | null>(null);
+  const kgValue = editing ? kg : kg || (guide?.weight_kg?.toString() ?? '');
+  const repsValue = editing ? reps : reps || (guide?.reps?.toString() ?? '');
+  const minsValue = editing ? mins : mins || (guide?.duration_min?.toString() ?? '');
+
+  const n = (v: string) => (v.trim() === '' ? NaN : Number(v.replace(',', '.')));
+
+  function badValues(r: {
+    reps: number | null;
+    weight_kg: number | null;
+    duration_min: number | null;
+    machine_kcal: number | null;
+  }) {
+    return (
+      (withReps && !(r.reps! >= 0 && r.reps! <= 500)) ||
+      (type === 'weights' && !(r.weight_kg! >= 0 && r.weight_kg! <= 1000)) ||
+      (timedMinutes && !(r.duration_min! > 0 && r.duration_min! <= 600)) ||
+      (r.machine_kcal !== null && !(r.machine_kcal >= 0 && r.machine_kcal <= 3000))
+    );
+  }
+
+  function warnBad() {
+    void toast({
+      message: timedMinutes
+        ? t('Enter the minutes (and machine kcal 0–3,000 if you add it)')
+        : type === 'weights'
+          ? t('Enter the reps and kg')
+          : t('Enter the reps'),
+      duration: 2000,
+      color: 'warning',
+      position: 'top',
+    });
+  }
+
+  function clearBoxes() {
+    setKg('');
+    setReps('');
+    setMins('');
+    setMachineKcal('');
+  }
+
+  function startEdit(s: LogWithExercise) {
+    setEditing(s);
+    if (type === 'timed') setCountBy(s.duration_min == null && s.reps != null ? 'reps' : 'minutes');
+    setKg(s.weight_kg?.toString() ?? '');
+    setReps(s.reps?.toString() ?? '');
+    setMins(s.duration_min?.toString() ?? '');
+    setMachineKcal(s.machine_kcal?.toString() ?? '');
+  }
+
+  function cancelEdit() {
+    setEditing(null);
+    clearBoxes();
+  }
+
+  async function saveEdit() {
+    if (!editing) return;
+    const kcal = timedMinutes && machineKcal.trim() !== '' ? Math.round(n(machineKcal)) : null;
+    const fields = {
+      reps: withReps ? Math.round(n(repsValue)) : null,
+      weight_kg: type === 'weights' ? n(kgValue) : null,
+      duration_min: timedMinutes ? n(minsValue) : null,
+      machine_kcal: kcal,
+    };
+    if (badValues(fields)) return warnBad();
+    try {
+      await updateLog.mutateAsync({ id: editing.id, fields });
+      setEditing(null);
+      clearBoxes();
+      void toast({ message: t('Set updated'), duration: 1200, position: 'top' });
+    } catch {
+      void toast({
+        message: t("Couldn't change the set – check your internet and try again."),
+        duration: 3000,
+        color: 'danger',
+        position: 'top',
+      });
+    }
+  }
+
+  function confirmDelete(s: LogWithExercise) {
+    void alert({
+      header: t('Remove set {n}?', { n: s.set_number }),
+      message: formatSet(s, type),
+      buttons: [
+        { text: t('Cancel'), role: 'cancel' },
+        {
+          text: t('Remove'),
+          role: 'destructive',
+          handler: () => {
+            if (editing?.id === s.id) cancelEdit();
+            deleteLog.mutate(s.id);
+          },
+        },
+      ],
+    });
+  }
 
   async function log() {
-    const n = (v: string) => (v.trim() === '' ? NaN : Number(v.replace(',', '.')));
-    const minutes = type === 'timed' ? n(minsValue) : 0;
+    const minutes = timedMinutes ? n(minsValue) : 0;
     // Saved as the time the set ended – used to check whether a watch was worn then.
     const performedAt = startedAt
       ? new Date(startedAt.getTime() + (Number.isFinite(minutes) ? minutes : 0) * 60000)
       : new Date();
-    const kcal = machineKcal.trim() === '' ? null : Math.round(n(machineKcal));
+    const kcal = !timedMinutes || machineKcal.trim() === '' ? null : Math.round(n(machineKcal));
     const row = {
       performed_on: today,
       performed_at: performedAt.toISOString(),
-      machine_kcal: type === 'timed' ? kcal : null,
+      machine_kcal: kcal,
       ...(target.source === 'plan'
         ? { source: 'plan' as const, plan_day_id: target.planDayId }
         : target.source === 'self'
@@ -108,27 +218,11 @@ export function ExerciseLogCard({
           : { source: 'trainer' as const }),
       exercise_id: pe.exercise_id,
       set_number: nextSetNumber,
-      reps: type === 'timed' ? null : Math.round(n(repsValue)),
+      reps: withReps ? Math.round(n(repsValue)) : null,
       weight_kg: type === 'weights' ? n(kgValue) : null,
-      duration_min: type === 'timed' ? n(minsValue) : null,
+      duration_min: timedMinutes ? n(minsValue) : null,
     };
-    const bad =
-      (type !== 'timed' && !(row.reps! >= 0 && row.reps! <= 500)) ||
-      (type === 'weights' && !(row.weight_kg! >= 0 && row.weight_kg! <= 1000)) ||
-      (type === 'timed' && !(row.duration_min! > 0 && row.duration_min! <= 600)) ||
-      (row.machine_kcal !== null && !(row.machine_kcal >= 0 && row.machine_kcal <= 3000));
-    if (bad) {
-      void toast({
-        message:
-          type === 'timed'
-            ? 'Enter the minutes (and machine kcal 0–3,000 if you add it)'
-            : 'Enter the reps' + (type === 'weights' ? ' and kg' : ''),
-        duration: 2000,
-        color: 'warning',
-        position: 'top',
-      });
-      return;
-    }
+    if (badValues(row)) return warnBad();
     try {
       const result = await logSet.mutateAsync({ row, exercise: pe.exercises });
       if (result === 'offline') {
@@ -138,10 +232,7 @@ export function ExerciseLogCard({
           position: 'top',
         });
       }
-      setKg('');
-      setReps('');
-      setMins('');
-      setMachineKcal('');
+      clearBoxes();
       onLogged();
     } catch {
       void toast({
@@ -192,38 +283,23 @@ export function ExerciseLogCard({
           </p>
         )}
 
-        {todaySets.length > 0 && (
-          <ul className="workout-sets">
-            {todaySets.map((s) => (
-              <li key={s.id}>
-                <span>
-                  {t('Set')} {s.set_number}: <strong>{formatSet(s, type)}</strong>
-                  {s.logged_by && s.logged_by !== s.client_id && owner === profile?.id && (
-                    <span className="workout-muted"> {t('· by trainer')}</span>
-                  )}
-                  {'offline' in s && <span className="offline-badge"> {t('waiting to sync')}</span>}
-                </span>
-                {canDelete(s) && (
-                  <IonButton
-                    fill="clear"
-                    size="small"
-                    color="medium"
-                    aria-label={`Delete set ${s.set_number}`}
-                    onClick={() => deleteLog.mutate(s.id)}
-                  >
-                    <IonIcon icon={closeCircleOutline} />
-                  </IonButton>
-                )}
-              </li>
-            ))}
-          </ul>
+        {type === 'timed' && (
+          <IonSegment
+            className="workout-count-by"
+            value={countBy}
+            onIonChange={(e) => setCountBy(e.detail.value as 'minutes' | 'reps')}
+          >
+            <IonSegmentButton value="minutes">
+              <IonLabel>{t('Minutes')}</IonLabel>
+            </IonSegmentButton>
+            <IonSegmentButton value="reps">
+              <IonLabel>{t('Reps')}</IonLabel>
+            </IonSegmentButton>
+          </IonSegment>
         )}
-        {done && (
-          <p className="workout-done">
-            {t('All')} {pe.sets} {t('sets done – extra sets are fine too.')}
-          </p>
+        {editing && (
+          <p className="workout-editing">{t('Changing set {n}', { n: editing.set_number })}</p>
         )}
-
         <div className="workout-log-row">
           {type === 'weights' && (
             <IonInput
@@ -236,7 +312,7 @@ export function ExerciseLogCard({
               onIonInput={(e) => setKg(String(e.detail.value ?? ''))}
             />
           )}
-          {type !== 'timed' ? (
+          {withReps ? (
             <IonInput
               fill="outline"
               label={t('Reps')}
@@ -257,11 +333,17 @@ export function ExerciseLogCard({
               onIonInput={(e) => setMins(String(e.detail.value ?? ''))}
             />
           )}
-          <IonButton disabled={logSet.isPending} onClick={() => void log()}>
-            {t('Log set')} {nextSetNumber}
-          </IonButton>
+          {editing ? (
+            <IonButton disabled={updateLog.isPending} onClick={() => void saveEdit()}>
+              {t('Save')}
+            </IonButton>
+          ) : (
+            <IonButton disabled={logSet.isPending} onClick={() => void log()}>
+              {t('Log set')} {nextSetNumber}
+            </IonButton>
+          )}
         </div>
-        {type === 'timed' && (
+        {timedMinutes && (
           <IonInput
             className="workout-machine-kcal"
             fill="outline"
@@ -273,6 +355,56 @@ export function ExerciseLogCard({
             value={machineKcal}
             onIonInput={(e) => setMachineKcal(String(e.detail.value ?? ''))}
           />
+        )}
+        {editing && (
+          <IonButton size="small" fill="clear" color="medium" onClick={cancelEdit}>
+            {t('Cancel change')}
+          </IonButton>
+        )}
+
+        {done && (
+          <p className="workout-done">
+            {t('All')} {pe.sets} {t('sets done – extra sets are fine too.')}
+          </p>
+        )}
+        {shownSets.length > 0 && (
+          <ul className="workout-sets">
+            {shownSets.map((s) => (
+              <li key={s.id} className={editing?.id === s.id ? 'workout-set-editing' : undefined}>
+                <span>
+                  {t('Set')} {s.set_number}: <strong>{formatSet(s, type)}</strong>
+                  {s.logged_by && s.logged_by !== s.client_id && owner === profile?.id && (
+                    <span className="workout-muted"> {t('· by trainer')}</span>
+                  )}
+                  {'offline' in s && <span className="offline-badge"> {t('waiting to sync')}</span>}
+                </span>
+                {canDelete(s) && (
+                  <span className="workout-set-actions">
+                    {!('offline' in s) && (
+                      <IonButton
+                        fill="clear"
+                        size="small"
+                        color="medium"
+                        aria-label={t('Change set {n}', { n: s.set_number })}
+                        onClick={() => startEdit(s)}
+                      >
+                        <IonIcon icon={createOutline} />
+                      </IonButton>
+                    )}
+                    <IonButton
+                      fill="clear"
+                      size="small"
+                      color="medium"
+                      aria-label={t('Remove set {n}', { n: s.set_number })}
+                      onClick={() => confirmDelete(s)}
+                    >
+                      <IonIcon icon={closeCircleOutline} />
+                    </IonButton>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
         )}
       </IonCardContent>
     </IonCard>
