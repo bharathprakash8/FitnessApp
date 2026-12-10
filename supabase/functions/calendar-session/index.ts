@@ -165,7 +165,7 @@ const Cancel = z.object({
   scope: z.enum(['one', 'series']),
 });
 
-function parse<T>(schema: z.ZodType<T>, body: unknown): T {
+function parse<S extends z.ZodTypeAny>(schema: S, body: unknown): z.output<S> {
   const p = schema.safeParse(body);
   if (!p.success) {
     throw new HttpError(400, p.error.issues[0]?.message ?? 'Invalid input', 'invalid_input');

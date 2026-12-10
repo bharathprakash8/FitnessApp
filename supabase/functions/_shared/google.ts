@@ -39,7 +39,7 @@ const b64url = (bytes: Uint8Array) =>
   b64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64url = (s: string) => unb64(s.replace(/-/g, '+').replace(/_/g, '/'));
 
-function keyBytes(): Uint8Array {
+function keyBytes(): Uint8Array<ArrayBuffer> {
   const raw = unb64(env('GOOGLE_TOKEN_KEY').trim());
   if (raw.length !== 32) throw new Error('GOOGLE_TOKEN_KEY must be 32 bytes (base64)');
   return raw;

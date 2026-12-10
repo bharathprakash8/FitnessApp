@@ -1,0 +1,57 @@
+# Checks every push and pull request: lint, type check (app and server functions), tests, build.
+# Nothing is deployed from here; a red cross on GitHub means something broke.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      - name: Build (type check + bundle)
+        run: npm run build
+        env:
+          # Placeholders: the build only needs the names; nothing connects to Supabase here.
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_placeholder
+
+  functions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type check server functions
+        # --no-config: don't read the app's package.json; functions import their own npm:/jsr: packages.
+        run: deno check --no-config --node-modules-dir=none supabase/functions/*/index.ts
