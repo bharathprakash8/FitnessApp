@@ -15,10 +15,8 @@ export const kn: Record<string, string> = {
   'Body measurements and progress photos, if you add them.':
     'ನೀವು ಸೇರಿಸಿದರೆ, ದೇಹದ ಅಳತೆಗಳು ಮತ್ತು ಪ್ರಗತಿ ಫೋಟೋಗಳು.',
   'Who can see it': 'ಇದನ್ನು ಯಾರು ನೋಡಬಹುದು',
-  'Your trainer and the admin. No other people.':
-    'ನಿಮ್ಮ ತರಬೇತುದಾರ ಮತ್ತು ಅಡ್ಮಿನ್. ಬೇರೆ ಯಾವ ವ್ಯಕ್ತಿಗಳೂ ಇಲ್ಲ.',
-  'You and the admin. Your clients can’t see it.':
-    'ನೀವು ಮತ್ತು ಅಡ್ಮಿನ್. ನಿಮ್ಮ ಕ್ಲೈಂಟ್‌ಗಳು ಇದನ್ನು ನೋಡಲಾರರು.',
+  'Your trainer and the admin. No other people.': 'ನಿಮ್ಮ ತರಬೇತುದಾರ ಮತ್ತು ಅಡ್ಮಿನ್. ಬೇರೆ ಯಾವ ವ್ಯಕ್ತಿಗಳೂ ಇಲ್ಲ.',
+  'You and the admin. Your clients can’t see it.': 'ನೀವು ಮತ್ತು ಅಡ್ಮಿನ್. ನಿಮ್ಮ ಕ್ಲೈಂಟ್‌ಗಳು ಇದನ್ನು ನೋಡಲಾರರು.',
   'AI services we use': 'ನಾವು ಬಳಸುವ AI ಸೇವೆಗಳು',
   'Food photos and food descriptions are sent to Google’s Gemini AI to estimate calories, and may be used by Google to improve its services. Please photograph only your food.':
     'ಕ್ಯಾಲೊರಿ ಅಂದಾಜಿಸಲು ಆಹಾರದ ಫೋಟೋಗಳು ಮತ್ತು ವಿವರಣೆಗಳನ್ನು Google ನ Gemini AI ಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ, ಮತ್ತು Google ತನ್ನ ಸೇವೆಗಳನ್ನು ಸುಧಾರಿಸಲು ಅವುಗಳನ್ನು ಬಳಸಬಹುದು. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಆಹಾರದ ಫೋಟೋ ಮಾತ್ರ ತೆಗೆಯಿರಿ.',
@@ -45,8 +43,7 @@ export const kn: Record<string, string> = {
   'Update now': 'ಈಗ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ',
   'Almost done': 'ಬಹುತೇಕ ಮುಗಿದಿದೆ',
   'Wait for FitCoach.apk to finish downloading.': 'FitCoach.apk ಡೌನ್‌ಲೋಡ್ ಮುಗಿಯುವವರೆಗೆ ಕಾಯಿರಿ.',
-  'Tap Open, or tap the file in your notifications.':
-    'Open ಒತ್ತಿ, ಅಥವಾ ನೋಟಿಫಿಕೇಶನ್‌ನಲ್ಲಿರುವ ಫೈಲ್ ಒತ್ತಿ.',
+  'Tap Open, or tap the file in your notifications.': 'Open ಒತ್ತಿ, ಅಥವಾ ನೋಟಿಫಿಕೇಶನ್‌ನಲ್ಲಿರುವ ಫೈಲ್ ಒತ್ತಿ.',
   'Tap Update. If Android asks, allow installs from this source.':
     'Update ಒತ್ತಿ. Android ಕೇಳಿದರೆ, ಈ ಮೂಲದಿಂದ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲು ಅನುಮತಿಸಿ.',
   'Your data stays safe. You won’t need to log in again.':
@@ -84,8 +81,7 @@ export const kn: Record<string, string> = {
   '{n} late dinners (after 9:30 pm)': 'ತಡ ರಾತ್ರಿ ಊಟ (ರಾತ್ರಿ 9:30 ನಂತರ): {n}',
   '{n} day without breakfast': 'ಉಪಹಾರವಿಲ್ಲದ ದಿನಗಳು: {n}',
   '{n} days without breakfast': 'ಉಪಹಾರವಿಲ್ಲದ ದಿನಗಳು: {n}',
-  'Protein target reached on {a} of {b} logged days':
-    'ಪ್ರೋಟೀನ್ ಗುರಿ ತಲುಪಿದ್ದು: ದಾಖಲಿಸಿದ {b} ದಿನಗಳಲ್ಲಿ {a}',
+  'Protein target reached on {a} of {b} logged days': 'ಪ್ರೋಟೀನ್ ಗುರಿ ತಲುಪಿದ್ದು: ದಾಖಲಿಸಿದ {b} ದಿನಗಳಲ್ಲಿ {a}',
   'Last {n} days': 'ಕೊನೆಯ {n} ದಿನಗಳು',
   'Water: average {avg} L': 'ನೀರು: ಸರಾಸರಿ {avg} L',
   'of {goal} L': '({goal} L ಗುರಿ)',
@@ -168,8 +164,7 @@ export const kn: Record<string, string> = {
   'Add measurement': 'ಅಳತೆ ಸೇರಿಸಿ',
   'Add progress photos (up to 3)': 'ಪ್ರಗತಿ ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಿ (3ರವರೆಗೆ)',
   'Add reminder': 'ಜ್ಞಾಪನೆ ಸೇರಿಸಿ',
-  'Add the exercises they did and log the sets.':
-    'ಅವರು ಮಾಡಿದ ವ್ಯಾಯಾಮಗಳನ್ನು ಸೇರಿಸಿ ಮತ್ತು ಸೆಟ್‌ಗಳನ್ನು ದಾಖಲಿಸಿ.',
+  'Add the exercises they did and log the sets.': 'ಅವರು ಮಾಡಿದ ವ್ಯಾಯಾಮಗಳನ್ನು ಸೇರಿಸಿ ಮತ್ತು ಸೆಟ್‌ಗಳನ್ನು ದಾಖಲಿಸಿ.',
   'Add to Home Screen': 'Add to Home Screen',
   Admin: 'ಅಡ್ಮಿನ್',
   Advanced: 'ಸುಧಾರಿತ',
@@ -537,8 +532,7 @@ export const kn: Record<string, string> = {
   'No account? Ask your trainer or admin to add you.':
     'ಖಾತೆ ಇಲ್ಲವೇ? ನಿಮ್ಮನ್ನು ಸೇರಿಸಲು ಟ್ರೈನರ್ ಅಥವಾ ಅಡ್ಮಿನ್‌ಗೆ ಕೇಳಿ.',
   'No activity in Health Connect yet.': 'Health Connect‌ನಲ್ಲಿ ಇನ್ನೂ ಯಾವುದೇ ಚಟುವಟಿಕೆ ಇಲ್ಲ.',
-  'No calendar invites were sent for this session.':
-    'ಈ ಸೆಷನ್‌ಗೆ ಯಾವುದೇ ಕ್ಯಾಲೆಂಡರ್ ಆಹ್ವಾನ ಕಳುಹಿಸಿಲ್ಲ.',
+  'No calendar invites were sent for this session.': 'ಈ ಸೆಷನ್‌ಗೆ ಯಾವುದೇ ಕ್ಯಾಲೆಂಡರ್ ಆಹ್ವಾನ ಕಳುಹಿಸಿಲ್ಲ.',
   'No clients': 'ಕ್ಲೈಂಟ್‌ಗಳಿಲ್ಲ',
   'No clients match.': 'ಹೊಂದುವ ಕ್ಲೈಂಟ್‌ಗಳಿಲ್ಲ.',
   'No clients yet': 'ಇನ್ನೂ ಕ್ಲೈಂಟ್‌ಗಳಿಲ್ಲ',
@@ -564,8 +558,7 @@ export const kn: Record<string, string> = {
   'No targets set yet.': 'ಇನ್ನೂ ಗುರಿಗಳನ್ನು ಹೊಂದಿಸಿಲ್ಲ.',
   'No targets set. Suggested (Estimated):': 'ಗುರಿಗಳನ್ನು ಹೊಂದಿಸಿಲ್ಲ. ಸಲಹೆ (ಅಂದಾಜು):',
   'No targets yet': 'ಇನ್ನೂ ಗುರಿಗಳಿಲ್ಲ',
-  'No targets yet – set them in the Targets tab.':
-    'ಇನ್ನೂ ಗುರಿಗಳಿಲ್ಲ – ‘ಗುರಿಗಳು’ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಹೊಂದಿಸಿ.',
+  'No targets yet – set them in the Targets tab.': 'ಇನ್ನೂ ಗುರಿಗಳಿಲ್ಲ – ‘ಗುರಿಗಳು’ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಹೊಂದಿಸಿ.',
   'No upcoming sessions': 'ಮುಂಬರುವ ಸೆಷನ್‌ಗಳಿಲ್ಲ',
   'No weekly summary yet': 'ಇನ್ನೂ ವಾರದ ಸಾರಾಂಶವಿಲ್ಲ',
   'No workouts logged yet.': 'ಇನ್ನೂ ಯಾವುದೇ ವ್ಯಾಯಾಮ ದಾಖಲಿಸಿಲ್ಲ.',
@@ -592,8 +585,7 @@ export const kn: Record<string, string> = {
     'ನೋಟಿಫಿಕೇಶನ್‌ಗಳನ್ನು ಇನ್ನೂ ಹೊಂದಿಸಿಲ್ಲ. ದಯವಿಟ್ಟು ಅಡ್ಮಿನ್‌ಗೆ ಕೇಳಿ.',
   'Notifications need iOS 16.4 or newer. Please update your iPhone (Settings → General → Software Update).':
     'ನೋಟಿಫಿಕೇಶನ್‌ಗಳಿಗೆ iOS 16.4 ಅಥವಾ ಹೊಸದು ಬೇಕು. ದಯವಿಟ್ಟು iPhone ಅಪ್‌ಡೇಟ್ ಮಾಡಿ (Settings → General → Software Update).',
-  'Off = always on, even if they pause reminders':
-    'ಆಫ್ = ಯಾವಾಗಲೂ ಆನ್, ಅವರು ಜ್ಞಾಪನೆಗಳನ್ನು ನಿಲ್ಲಿಸಿದರೂ',
+  'Off = always on, even if they pause reminders': 'ಆಫ್ = ಯಾವಾಗಲೂ ಆನ್, ಅವರು ಜ್ಞಾಪನೆಗಳನ್ನು ನಿಲ್ಲಿಸಿದರೂ',
   'Off = these times are fixed and arrive even if they pause reminders':
     'ಆಫ್ = ಈ ಸಮಯಗಳು ಸ್ಥಿರ, ಅವರು ಜ್ಞಾಪನೆಗಳನ್ನು ನಿಲ್ಲಿಸಿದರೂ ಬರುತ್ತವೆ',
   Offline: 'ಆಫ್‌ಲೈನ್',
@@ -635,8 +627,7 @@ export const kn: Record<string, string> = {
   'Plan name': 'ಯೋಜನೆಯ ಹೆಸರು',
   'Plan updated': 'ಯೋಜನೆ ಅಪ್‌ಡೇಟ್ ಆಗಿದೆ',
   Plans: 'ಯೋಜನೆಗಳು',
-  'Please check your internet connection and try again.':
-    'ದಯವಿಟ್ಟು ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+  'Please check your internet connection and try again.': 'ದಯವಿಟ್ಟು ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
   'Please enter your name': 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ಹೆಸರು ನಮೂದಿಸಿ',
   Portion: 'ಪ್ರಮಾಣ',
   'Prefer not to say': 'ಹೇಳಲು ಇಷ್ಟವಿಲ್ಲ',
@@ -721,17 +712,14 @@ export const kn: Record<string, string> = {
   'Set up My fitness to log your own meals, workouts and activity, just like your clients do.':
     'ನಿಮ್ಮ ಕ್ಲೈಂಟ್‌ಗಳಂತೆಯೇ ನಿಮ್ಮ ಊಟ, ವ್ಯಾಯಾಮ ಮತ್ತು ಚಟುವಟಿಕೆ ದಾಖಲಿಸಲು ‘ನನ್ನ ಫಿಟ್‌ನೆಸ್’ ಹೊಂದಿಸಿ.',
   'Set up iPhone sync': 'iPhone ಸಿಂಕ್ ಹೊಂದಿಸಿ',
-  'Set your targets with “My targets” above.':
-    'ಮೇಲಿನ “ನನ್ನ ಗುರಿಗಳು” ಮೂಲಕ ನಿಮ್ಮ ಗುರಿಗಳನ್ನು ಹೊಂದಿಸಿ.',
+  'Set your targets with “My targets” above.': 'ಮೇಲಿನ “ನನ್ನ ಗುರಿಗಳು” ಮೂಲಕ ನಿಮ್ಮ ಗುರಿಗಳನ್ನು ಹೊಂದಿಸಿ.',
   Sets: 'ಸೆಟ್‌ಗಳು',
-  'Sets you already logged stay in your history.':
-    'ನೀವು ಈಗಾಗಲೇ ದಾಖಲಿಸಿದ ಸೆಟ್‌ಗಳು ಇತಿಹಾಸದಲ್ಲಿ ಉಳಿಯುತ್ತವೆ.',
+  'Sets you already logged stay in your history.': 'ನೀವು ಈಗಾಗಲೇ ದಾಖಲಿಸಿದ ಸೆಟ್‌ಗಳು ಇತಿಹಾಸದಲ್ಲಿ ಉಳಿಯುತ್ತವೆ.',
   Sex: 'ಲಿಂಗ',
   Share: 'ಹಂಚಿಕೊಳ್ಳಿ',
   'Share with client': 'ಕ್ಲೈಂಟ್‌ನೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳಿ',
   Shared: 'ಹಂಚಿಕೊಳ್ಳಲಾಗಿದೆ',
-  'Shared library exercise – the admin can edit it.':
-    'ಸಾಮಾನ್ಯ ಗ್ರಂಥಾಲಯದ ವ್ಯಾಯಾಮ – ಅಡ್ಮಿನ್ ಬದಲಿಸಬಹುದು.',
+  'Shared library exercise – the admin can edit it.': 'ಸಾಮಾನ್ಯ ಗ್ರಂಥಾಲಯದ ವ್ಯಾಯಾಮ – ಅಡ್ಮಿನ್ ಬದಲಿಸಬಹುದು.',
   'Shared with client': 'ಕ್ಲೈಂಟ್‌ನೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳಲಾಗಿದೆ',
   'Shared with the client': 'ಕ್ಲೈಂಟ್‌ನೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳಲಾಗಿದೆ',
   'Shortcut didn’t open?': 'Shortcut ತೆರೆಯಲಿಲ್ಲವೇ?',
@@ -761,8 +749,7 @@ export const kn: Record<string, string> = {
   'Take back': 'ಹಿಂಪಡೆಯಿರಿ',
   'Take photo': 'ಫೋಟೋ ತೆಗೆಯಿರಿ',
   Tap: 'ಒತ್ತಿ',
-  'Tap an exercise to change sets, reps or rest.':
-    'ಸೆಟ್, ರೆಪ್ಸ್ ಅಥವಾ ವಿಶ್ರಾಂತಿ ಬದಲಿಸಲು ವ್ಯಾಯಾಮವನ್ನು ಒತ್ತಿ.',
+  'Tap an exercise to change sets, reps or rest.': 'ಸೆಟ್, ರೆಪ್ಸ್ ಅಥವಾ ವಿಶ್ರಾಂತಿ ಬದಲಿಸಲು ವ್ಯಾಯಾಮವನ್ನು ಒತ್ತಿ.',
   'Tap the': 'ಒತ್ತಿ:',
   'Tap the button, then': 'ಬಟನ್ ಒತ್ತಿ, ನಂತರ',
   Targets: 'ಗುರಿಗಳು',
@@ -868,8 +855,7 @@ export const kn: Record<string, string> = {
   "You don't have any active clients yet.": 'ನಿಮಗೆ ಇನ್ನೂ ಯಾವುದೇ ಸಕ್ರಿಯ ಕ್ಲೈಂಟ್‌ಗಳಿಲ್ಲ.',
   'You have no clients yet.': 'ನಿಮಗೆ ಇನ್ನೂ ಕ್ಲೈಂಟ್‌ಗಳಿಲ್ಲ.',
   "You're logged in as": 'ನೀವು ಈ ಖಾತೆಯಲ್ಲಿ ಲಾಗಿನ್ ಆಗಿದ್ದೀರಿ:',
-  "You're offline – showing saved data.":
-    'ನೀವು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ – ಉಳಿಸಿದ ಮಾಹಿತಿ ತೋರಿಸಲಾಗುತ್ತಿದೆ.',
+  "You're offline – showing saved data.": 'ನೀವು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ – ಉಳಿಸಿದ ಮಾಹಿತಿ ತೋರಿಸಲಾಗುತ್ತಿದೆ.',
   "You're offline – showing the last saved data.":
     'ನೀವು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ – ಕೊನೆಯದಾಗಿ ಉಳಿಸಿದ ಮಾಹಿತಿ ತೋರಿಸಲಾಗುತ್ತಿದೆ.',
   "You're offline. Photo and text estimates need the internet – you can enter the meal yourself now and it will sync later.":
@@ -892,8 +878,7 @@ export const kn: Record<string, string> = {
     'ನಿಮ್ಮ ಟ್ರೈನರ್ ನಿಮ್ಮ ವಾರದ ಸಣ್ಣ ವಿಮರ್ಶೆಯನ್ನು ಹಂಚಿಕೊಳ್ಳುತ್ತಾರೆ – ಸಾಮಾನ್ಯವಾಗಿ ಸೋಮವಾರ.',
   'Your week in review ·': 'ನಿಮ್ಮ ವಾರದ ವಿಮರ್ಶೆ ·',
   'a week)': 'ವಾರಕ್ಕೆ)',
-  'active calories from your watch or phone app:':
-    'ನಿಮ್ಮ ವಾಚ್ ಅಥವಾ ಫೋನ್ ಆ್ಯಪ್‌ನ ಸಕ್ರಿಯ ಕ್ಯಾಲೊರಿಗಳನ್ನು ನಮೂದಿಸಿ:',
+  'active calories from your watch or phone app:': 'ನಿಮ್ಮ ವಾಚ್ ಅಥವಾ ಫೋನ್ ಆ್ಯಪ್‌ನ ಸಕ್ರಿಯ ಕ್ಯಾಲೊರಿಗಳನ್ನು ನಮೂದಿಸಿ:',
   'active calories, total calories, steps, sleep and heart rate (only used to see when a watch was worn). Your fitness app or watch (e.g. Google Fit, Samsung Health, Fitbit) must also share its data with Health Connect.':
     'ಸಕ್ರಿಯ ಕ್ಯಾಲೊರಿ, ಒಟ್ಟು ಕ್ಯಾಲೊರಿ, ಹೆಜ್ಜೆ, ನಿದ್ರೆ ಮತ್ತು ಹೃದಯ ಬಡಿತ (ವಾಚ್ ಧರಿಸಿದ ಸಮಯ ತಿಳಿಯಲು ಮಾತ್ರ) ಓದಲು. ನಿಮ್ಮ ಫಿಟ್‌ನೆಸ್ ಆ್ಯಪ್ ಅಥವಾ ವಾಚ್ (ಉದಾ. Google Fit, Samsung Health, Fitbit) ಕೂಡ ತನ್ನ ಮಾಹಿತಿಯನ್ನು Health Connect ಜೊತೆ ಹಂಚಿಕೊಳ್ಳಬೇಕು.',
   'app → tap your': 'ಆ್ಯಪ್ → ಒತ್ತಿ ನಿಮ್ಮ',
@@ -906,8 +891,7 @@ export const kn: Record<string, string> = {
   days: 'ದಿನಗಳು',
   'days on target (±10%)': 'ಗುರಿಯಲ್ಲಿದ್ದ ದಿನಗಳು (±10%)',
   deficit: 'ಕೊರತೆ',
-  'e.g. 2 chapati, 1 bowl dal, bhindi sabzi, curd':
-    'ಉದಾ. 2 ಚಪಾತಿ, 1 ಬಟ್ಟಲು ದಾಲ್, ಬೆಂಡೆಕಾಯಿ ಪಲ್ಯ, ಮೊಸರು',
+  'e.g. 2 chapati, 1 bowl dal, bhindi sabzi, curd': 'ಉದಾ. 2 ಚಪಾತಿ, 1 ಬಟ್ಟಲು ದಾಲ್, ಬೆಂಡೆಕಾಯಿ ಪಲ್ಯ, ಮೊಸರು',
   'e.g. 2 pieces, 1 bowl': 'ಉದಾ. 2 ತುಂಡು, 1 ಬಟ್ಟಲು',
   'e.g. 3-day full body': 'ಉದಾ. 3 ದಿನ ಪೂರ್ಣ ದೇಹ',
   'e.g. 30 min brisk walk': 'ಉದಾ. 30 ನಿಮಿಷ ವೇಗದ ನಡಿಗೆ',
@@ -915,8 +899,7 @@ export const kn: Record<string, string> = {
   'e.g. Home legs': 'ಉದಾ. ಮನೆಯಲ್ಲಿ ಕಾಲಿನ ವ್ಯಾಯಾಮ',
   "e.g. Sync now says 'Sync failed' on the Health sync page":
     'ಉದಾ. ಹೆಲ್ತ್ ಸಿಂಕ್ ಪುಟದಲ್ಲಿ ‘ಈಗ ಸಿಂಕ್ ಮಾಡಿ’ ಒತ್ತಿದಾಗ ‘Sync failed’ ಬರುತ್ತದೆ',
-  'e.g. more paneer, light dinners, office lunch box':
-    'ಉದಾ. ಹೆಚ್ಚು ಪನೀರ್, ಹಗುರ ರಾತ್ರಿ ಊಟ, ಆಫೀಸ್ ಊಟದ ಡಬ್ಬಿ',
+  'e.g. more paneer, light dinners, office lunch box': 'ಉದಾ. ಹೆಚ್ಚು ಪನೀರ್, ಹಗುರ ರಾತ್ರಿ ಊಟ, ಆಫೀಸ್ ಊಟದ ಡಬ್ಬಿ',
   exercise: 'ವ್ಯಾಯಾಮ',
   'from your phone so your trainer can see your full picture. It never writes to your health data.':
     'ನಿಮ್ಮ ಫೋನ್‌ನಿಂದ, ನಿಮ್ಮ ಟ್ರೈನರ್ ಸಂಪೂರ್ಣ ಚಿತ್ರಣ ನೋಡಲು. ಇದು ನಿಮ್ಮ ಆರೋಗ್ಯ ಮಾಹಿತಿಗೆ ಎಂದೂ ಬರೆಯುವುದಿಲ್ಲ.',
@@ -934,15 +917,13 @@ export const kn: Record<string, string> = {
   'in App info.': 'App info ನಲ್ಲಿ.',
   'in person': 'ನೇರವಾಗಿ',
   'kcal eaten': 'ತಿಂದ kcal',
-  'kcal from workouts logged while no watch was worn':
-    'ವಾಚ್ ಧರಿಸದಿದ್ದಾಗ ದಾಖಲಿಸಿದ ವ್ಯಾಯಾಮಗಳಿಂದ kcal',
+  'kcal from workouts logged while no watch was worn': 'ವಾಚ್ ಧರಿಸದಿದ್ದಾಗ ದಾಖಲಿಸಿದ ವ್ಯಾಯಾಮಗಳಿಂದ kcal',
   'kcal, which is quite different from': 'kcal, ಇದು ಇದಕ್ಕಿಂತ ಸಾಕಷ್ಟು ಭಿನ್ನವಾಗಿದೆ:',
   'kcal. You can still save.': 'kcal. ಆದರೂ ಉಳಿಸಬಹುದು.',
   'kg × reps': 'kg × ರೆಪ್ಸ್',
   'late dinner': 'ತಡ ರಾತ್ರಿ ಊಟ',
   'logged days': 'ದಾಖಲಿಸಿದ ದಿನಗಳು',
-  "logged that meal (or today's workout) yet.":
-    'ಆ ಊಟವನ್ನು (ಅಥವಾ ಇಂದಿನ ವ್ಯಾಯಾಮ) ಇನ್ನೂ ದಾಖಲಿಸದಿದ್ದರೆ.',
+  "logged that meal (or today's workout) yet.": 'ಆ ಊಟವನ್ನು (ಅಥವಾ ಇಂದಿನ ವ್ಯಾಯಾಮ) ಇನ್ನೂ ದಾಖಲಿಸದಿದ್ದರೆ.',
   'logging streak': 'ಸತತ ದಾಖಲೆ ದಿನಗಳು',
   min: 'ನಿಮಿಷ',
   'min ·': 'ನಿಮಿಷ ·',
@@ -978,10 +959,8 @@ export const kn: Record<string, string> = {
   '{n} items saved offline were not accepted by the server (for example a workout that was deleted meanwhile). Please enter them again.':
     'ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಉಳಿಸಿದ {n} ಐಟಂಗಳನ್ನು ಸರ್ವರ್ ಸ್ವೀಕರಿಸಲಿಲ್ಲ (ಉದಾ. ಈ ನಡುವೆ ಅಳಿಸಲಾದ ವ್ಯಾಯಾಮ). ದಯವಿಟ್ಟು ಮತ್ತೆ ನಮೂದಿಸಿ.',
   '{n} new entries will sync later.': '{n} ಹೊಸ ನಮೂದುಗಳು ನಂತರ ಸಿಂಕ್ ಆಗುತ್ತವೆ.',
-  "{n} saved item couldn't sync – tap for details":
-    'ಉಳಿಸಿದ {n} ಐಟಂ ಸಿಂಕ್ ಆಗಲಿಲ್ಲ – ವಿವರಗಳಿಗೆ ಒತ್ತಿ',
-  "{n} saved items couldn't sync – tap for details":
-    'ಉಳಿಸಿದ {n} ಐಟಂಗಳು ಸಿಂಕ್ ಆಗಲಿಲ್ಲ – ವಿವರಗಳಿಗೆ ಒತ್ತಿ',
+  "{n} saved item couldn't sync – tap for details": 'ಉಳಿಸಿದ {n} ಐಟಂ ಸಿಂಕ್ ಆಗಲಿಲ್ಲ – ವಿವರಗಳಿಗೆ ಒತ್ತಿ',
+  "{n} saved items couldn't sync – tap for details": 'ಉಳಿಸಿದ {n} ಐಟಂಗಳು ಸಿಂಕ್ ಆಗಲಿಲ್ಲ – ವಿವರಗಳಿಗೆ ಒತ್ತಿ',
   '{n} photo chosen – change': '{n} ಫೋಟೋ ಆಯ್ಕೆಯಾಗಿದೆ – ಬದಲಿಸಿ',
   '{n} photos chosen – change': '{n} ಫೋಟೋಗಳು ಆಯ್ಕೆಯಾಗಿವೆ – ಬದಲಿಸಿ',
   '· Resting': '· ವಿಶ್ರಾಂತಿ ವೇಳೆ',
@@ -1006,8 +985,7 @@ export const kn: Record<string, string> = {
   'Workout day 💪': 'ವ್ಯಾಯಾಮದ ದಿನ 💪',
   '+{n} kcal today': 'ಇಂದು +{n} kcal',
   '{n} kcal today': 'ಇಂದು {n} kcal',
-  'Your coach will send today’s note in the morning.':
-    'ನಿಮ್ಮ ಕೋಚ್ ಬೆಳಿಗ್ಗೆ ಇಂದಿನ ಸಂದೇಶ ಕಳುಹಿಸುತ್ತಾರೆ.',
+  'Your coach will send today’s note in the morning.': 'ನಿಮ್ಮ ಕೋಚ್ ಬೆಳಿಗ್ಗೆ ಇಂದಿನ ಸಂದೇಶ ಕಳುಹಿಸುತ್ತಾರೆ.',
   'Ask coach': 'ಕೋಚ್‌ನನ್ನು ಕೇಳಿ',
   'Meet your AI coach': 'ನಿಮ್ಮ AI ಕೋಚ್ ಪರಿಚಯ',
   'Your coach is an AI, supervised by the admin, who can see and undo every change.':
@@ -1038,8 +1016,7 @@ export const kn: Record<string, string> = {
   Accept: 'ಒಪ್ಪಿಕೊಳ್ಳಿ',
   'Keep mine': 'ನನ್ನದೇ ಇರಲಿ',
   'Health conditions (optional)': 'ಆರೋಗ್ಯ ಸ್ಥಿತಿಗಳು (ಐಚ್ಛಿಕ)',
-  'Has your doctor said exercise is OK for you?':
-    'ವ್ಯಾಯಾಮ ಮಾಡಬಹುದು ಎಂದು ನಿಮ್ಮ ವೈದ್ಯರು ಹೇಳಿದ್ದಾರೆಯೇ?',
+  'Has your doctor said exercise is OK for you?': 'ವ್ಯಾಯಾಮ ಮಾಡಬಹುದು ಎಂದು ನಿಮ್ಮ ವೈದ್ಯರು ಹೇಳಿದ್ದಾರೆಯೇ?',
   Yes: 'ಹೌದು',
   'Not yet': 'ಇನ್ನೂ ಇಲ್ಲ',
   'Knee pain': 'ಮಂಡಿ ನೋವು',
@@ -1144,8 +1121,7 @@ export const kn: Record<string, string> = {
   'This helps your trainer plan the right targets for you.':
     'ಇದು ನಿಮ್ಮ ತರಬೇತುದಾರರಿಗೆ ನಿಮಗೆ ಸರಿಯಾದ ಗುರಿಗಳನ್ನು ಯೋಜಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.',
   'Your daily target': 'ನಿಮ್ಮ ದೈನಂದಿನ ಗುರಿ',
-  'Your starting target, worked out from your details:':
-    'ನಿಮ್ಮ ವಿವರಗಳಿಂದ ಲೆಕ್ಕ ಹಾಕಿದ ನಿಮ್ಮ ಆರಂಭಿಕ ಗುರಿ:',
+  'Your starting target, worked out from your details:': 'ನಿಮ್ಮ ವಿವರಗಳಿಂದ ಲೆಕ್ಕ ಹಾಕಿದ ನಿಮ್ಮ ಆರಂಭಿಕ ಗುರಿ:',
   '{n} kcal a day': 'ದಿನಕ್ಕೆ {n} kcal',
   'Protein {p} g · Carbs {c} g · Fat {f} g': 'ಪ್ರೋಟೀನ್ {p} g · ಕಾರ್ಬ್ಸ್ {c} g · ಕೊಬ್ಬು {f} g',
   'Your AI coach will adjust it as it learns from your meals and weight. “How much should I eat?” uses it to suggest portions.':
@@ -1221,4 +1197,307 @@ export const kn: Record<string, string> = {
     'ಇಂದು ವಿಶ್ರಾಂತಿ ದಿನ 🌿 – ನಿಮ್ಮ ಕೋಚ್ ವಿಶ್ರಾಂತಿ ಯೋಜಿಸಿದ್ದಾರೆ. ನಿಮ್ಮ ಮುಂದಿನ ವ್ಯಾಯಾಮ ಕೆಳಗಿದೆ.',
   'For example: left knee hurts on stairs': 'ಉದಾಹರಣೆ: ಮೆಟ್ಟಿಲು ಹತ್ತುವಾಗ ಎಡ ಮೊಣಕಾಲು ನೋವು',
   'For example: peanuts, brinjal': 'ಉದಾಹರಣೆ: ಕಡಲೆಕಾಯಿ, ಬದನೆಕಾಯಿ',
+  // Added 11 Dec 2026: text from Nov–Dec features (workouts, sessions, ChatGPT/Claude, AI exercise).
+  // Machine-assisted – a native speaker should review.
+  kcal: 'kcal',
+  'Copied. Now paste it into ChatGPT, Claude or Gemini.':
+    'ಕಾಪಿ ಆಯಿತು. ಈಗ ಇದನ್ನು ChatGPT, Claude ಅಥವಾ Gemini ನಲ್ಲಿ ಪೇಸ್ಟ್ ಮಾಡಿ.',
+  "Couldn't copy by itself – press and hold the text below, then Select all and Copy.":
+    'ತಾನಾಗಿ ಕಾಪಿ ಆಗಲಿಲ್ಲ – ಕೆಳಗಿನ ಪಠ್ಯವನ್ನು ಒತ್ತಿ ಹಿಡಿದು, Select all ಮತ್ತು Copy ಮಾಡಿ.',
+  'Could not get your data. Please try again.': 'ನಿಮ್ಮ ಡೇಟಾ ಪಡೆಯಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+  'ChatGPT, Claude, Gemini': 'ChatGPT, Claude, Gemini',
+  'Ask your favourite AI chatbot about your food, workouts and progress, using your own FitCoach data.':
+    'ನಿಮ್ಮ ಸ್ವಂತ FitCoach ಡೇಟಾ ಬಳಸಿ, ನಿಮ್ಮ ಆಹಾರ, ವ್ಯಾಯಾಮ ಮತ್ತು ಪ್ರಗತಿಯ ಬಗ್ಗೆ ನಿಮ್ಮ ಮೆಚ್ಚಿನ AI ಚಾಟ್‌ಬಾಟ್ ಅನ್ನು ಕೇಳಿ.',
+  '1. Copy your data (any chatbot)': '1. ನಿಮ್ಮ ಡೇಟಾ ಕಾಪಿ ಮಾಡಿ (ಯಾವುದೇ ಚಾಟ್‌ಬಾಟ್)',
+  'Copies your targets, food, workouts, steps, water and weight as text. Paste it into a chat and ask your question, for example "How was my protein this week?"':
+    'ನಿಮ್ಮ ಗುರಿಗಳು, ಆಹಾರ, ವ್ಯಾಯಾಮ, ಹೆಜ್ಜೆಗಳು, ನೀರು ಮತ್ತು ತೂಕವನ್ನು ಪಠ್ಯವಾಗಿ ಕಾಪಿ ಮಾಡುತ್ತದೆ. ಚಾಟ್‌ನಲ್ಲಿ ಪೇಸ್ಟ್ ಮಾಡಿ ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಕೇಳಿ, ಉದಾಹರಣೆಗೆ "ಈ ವಾರ ನನ್ನ ಪ್ರೋಟೀನ್ ಹೇಗಿತ್ತು?"',
+  'Last 7 days': 'ಕಳೆದ 7 ದಿನಗಳು',
+  'Last 30 days': 'ಕಳೆದ 30 ದಿನಗಳು',
+  'Copy my data': 'ನನ್ನ ಡೇಟಾ ಕಾಪಿ ಮಾಡಿ',
+  'Your data': 'ನಿಮ್ಮ ಡೇಟಾ',
+  'Then open:': 'ನಂತರ ತೆರೆಯಿರಿ:',
+  'Nothing is sent until you paste it. What you paste goes to that company (OpenAI, Anthropic or Google) under their own rules.':
+    'ನೀವು ಪೇಸ್ಟ್ ಮಾಡುವವರೆಗೆ ಏನೂ ಕಳುಹಿಸುವುದಿಲ್ಲ. ನೀವು ಪೇಸ್ಟ್ ಮಾಡಿದ್ದು ಆ ಕಂಪನಿಗೆ (OpenAI, Anthropic ಅಥವಾ Google) ಅವರ ನಿಯಮಗಳ ಪ್ರಕಾರ ಹೋಗುತ್ತದೆ.',
+  'Good to know': 'ತಿಳಿದಿರಲಿ',
+  'Calories in FitCoach are estimates, so the chatbot works with estimates too.':
+    'FitCoach ನಲ್ಲಿನ ಕ್ಯಾಲೊರಿಗಳು ಅಂದಾಜು, ಆದ್ದರಿಂದ ಚಾಟ್‌ಬಾಟ್ ಕೂಡ ಅಂದಾಜಿನೊಂದಿಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ.',
+  'Outside chatbots are not your trainer and may get things wrong. Your trainer’s targets and plan come first.':
+    'ಹೊರಗಿನ ಚಾಟ್‌ಬಾಟ್‌ಗಳು ನಿಮ್ಮ ಟ್ರೈನರ್ ಅಲ್ಲ, ತಪ್ಪು ಹೇಳಬಹುದು. ನಿಮ್ಮ ಟ್ರೈನರ್‌ನ ಗುರಿಗಳು ಮತ್ತು ಯೋಜನೆಯೇ ಮೊದಲು.',
+  'For pain, symptoms or health conditions, ask your trainer or a doctor.':
+    'ನೋವು, ಲಕ್ಷಣಗಳು ಅಥವಾ ಆರೋಗ್ಯ ಸಮಸ್ಯೆಗಳಿಗೆ ನಿಮ್ಮ ಟ್ರೈನರ್ ಅಥವಾ ವೈದ್ಯರನ್ನು ಕೇಳಿ.',
+  'Link copied': 'ಲಿಂಕ್ ಕಾಪಿ ಆಯಿತು',
+  'Press and hold the link to copy it': 'ಕಾಪಿ ಮಾಡಲು ಲಿಂಕ್ ಅನ್ನು ಒತ್ತಿ ಹಿಡಿಯಿರಿ',
+  '2. Connect ChatGPT or Claude': '2. ChatGPT ಅಥವಾ Claude ಸಂಪರ್ಕಿಸಿ',
+  'Once connected, the chatbot reads your FitCoach data by itself whenever you ask, and can add a meal or water for you when you tell it to.':
+    'ಸಂಪರ್ಕಿಸಿದ ನಂತರ, ನೀವು ಕೇಳಿದಾಗಲೆಲ್ಲ ಚಾಟ್‌ಬಾಟ್ ನಿಮ್ಮ FitCoach ಡೇಟಾವನ್ನು ತಾನೇ ಓದುತ್ತದೆ, ಮತ್ತು ನೀವು ಹೇಳಿದಾಗ ಊಟ ಅಥವಾ ನೀರನ್ನು ಸೇರಿಸಬಹುದು.',
+  'Connecting is not switched on yet. Ask the admin.': 'ಸಂಪರ್ಕ ಇನ್ನೂ ಆನ್ ಆಗಿಲ್ಲ. ಅಡ್ಮಿನ್ ಅನ್ನು ಕೇಳಿ.',
+  'Connector link:': 'ಕನೆಕ್ಟರ್ ಲಿಂಕ್:',
+  'Copy link': 'ಲಿಂಕ್ ಕಾಪಿ ಮಾಡಿ',
+  'On a computer, open claude.ai → Settings → Connectors.':
+    'ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ claude.ai → Settings → Connectors ತೆರೆಯಿರಿ.',
+  'Tap "Add custom connector", name it FitCoach and paste the link.':
+    '"Add custom connector" ಟ್ಯಾಪ್ ಮಾಡಿ, FitCoach ಎಂದು ಹೆಸರಿಡಿ ಮತ್ತು ಲಿಂಕ್ ಪೇಸ್ಟ್ ಮಾಡಿ.',
+  'Tap Connect, log in to FitCoach with your email code and tap Allow.':
+    'Connect ಟ್ಯಾಪ್ ಮಾಡಿ, ನಿಮ್ಮ ಇಮೇಲ್ ಕೋಡ್‌ನೊಂದಿಗೆ FitCoach ಗೆ ಲಾಗಿನ್ ಆಗಿ, Allow ಟ್ಯಾಪ್ ಮಾಡಿ.',
+  'On a computer, open chatgpt.com → Settings → Apps & Connectors.':
+    'ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ chatgpt.com → Settings → Apps & Connectors ತೆರೆಯಿರಿ.',
+  'Create a new connector (you may need to turn on Developer mode under Advanced), name it FitCoach and paste the link.':
+    'ಹೊಸ ಕನೆಕ್ಟರ್ ರಚಿಸಿ (Advanced ಅಡಿಯಲ್ಲಿ Developer mode ಆನ್ ಮಾಡಬೇಕಾಗಬಹುದು), FitCoach ಎಂದು ಹೆಸರಿಡಿ ಮತ್ತು ಲಿಂಕ್ ಪೇಸ್ಟ್ ಮಾಡಿ.',
+  'Log in to FitCoach with your email code and tap Allow.':
+    'ನಿಮ್ಮ ಇಮೇಲ್ ಕೋಡ್‌ನೊಂದಿಗೆ FitCoach ಗೆ ಲಾಗಿನ್ ಆಗಿ, Allow ಟ್ಯಾಪ್ ಮಾಡಿ.',
+  'Some ChatGPT and Claude plans don’t allow custom connectors. Gemini doesn’t support them yet – use Copy your data instead.':
+    'ಕೆಲವು ChatGPT ಮತ್ತು Claude ಪ್ಲಾನ್‌ಗಳಲ್ಲಿ ಕಸ್ಟಮ್ ಕನೆಕ್ಟರ್‌ಗಳಿಲ್ಲ. Gemini ಇನ್ನೂ ಅವುಗಳನ್ನು ಬೆಂಬಲಿಸುವುದಿಲ್ಲ – ಬದಲಿಗೆ "ನಿಮ್ಮ ಡೇಟಾ ಕಾಪಿ ಮಾಡಿ" ಬಳಸಿ.',
+  'Connected apps': 'ಸಂಪರ್ಕಿತ ಆ್ಯಪ್‌ಗಳು',
+  'None yet.': 'ಇನ್ನೂ ಯಾವುದೂ ಇಲ್ಲ.',
+  'Connected on {date}': '{date} ರಂದು ಸಂಪರ್ಕಿಸಲಾಗಿದೆ',
+  'Disconnect {name}?': '{name} ಸಂಪರ್ಕ ತೆಗೆಯಬೇಕೆ?',
+  'It will no longer be able to read or add to your FitCoach data.':
+    'ಇದು ಇನ್ನು ಮುಂದೆ ನಿಮ್ಮ FitCoach ಡೇಟಾವನ್ನು ಓದಲು ಅಥವಾ ಸೇರಿಸಲು ಆಗುವುದಿಲ್ಲ.',
+  'Could not disconnect. Please try again.': 'ಸಂಪರ್ಕ ತೆಗೆಯಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+  'This request has expired. Go back to the chatbot and try connecting again.':
+    'ಈ ವಿನಂತಿಯ ಅವಧಿ ಮುಗಿದಿದೆ. ಚಾಟ್‌ಬಾಟ್‌ಗೆ ಹಿಂತಿರುಗಿ ಮತ್ತೆ ಸಂಪರ್ಕಿಸಲು ಪ್ರಯತ್ನಿಸಿ.',
+  'An AI app': 'ಒಂದು AI ಆ್ಯಪ್',
+  'Something went wrong. Go back to the chatbot and try connecting again.':
+    'ಏನೋ ತಪ್ಪಾಗಿದೆ. ಚಾಟ್‌ಬಾಟ್‌ಗೆ ಹಿಂತಿರುಗಿ ಮತ್ತೆ ಸಂಪರ್ಕಿಸಲು ಪ್ರಯತ್ನಿಸಿ.',
+  'This link is incomplete. Start connecting again from ChatGPT or Claude.':
+    'ಈ ಲಿಂಕ್ ಅಪೂರ್ಣವಾಗಿದೆ. ChatGPT ಅಥವಾ Claude ನಿಂದ ಮತ್ತೆ ಸಂಪರ್ಕ ಪ್ರಾರಂಭಿಸಿ.',
+  "Can't load your account. Please check your internet and try again.":
+    'ನಿಮ್ಮ ಖಾತೆ ಲೋಡ್ ಆಗುತ್ತಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+  'You are logged in as someone else. Go back to admin first.':
+    'ನೀವು ಬೇರೊಬ್ಬರಾಗಿ ಲಾಗಿನ್ ಆಗಿದ್ದೀರಿ. ಮೊದಲು ಅಡ್ಮಿನ್‌ಗೆ ಹಿಂತಿರುಗಿ.',
+  'Only people who track their own fitness in FitCoach can connect an AI app.':
+    'FitCoach ನಲ್ಲಿ ತಮ್ಮ ಫಿಟ್‌ನೆಸ್ ಟ್ರ್ಯಾಕ್ ಮಾಡುವವರು ಮಾತ್ರ AI ಆ್ಯಪ್ ಸಂಪರ್ಕಿಸಬಹುದು.',
+  'Finish setting up FitCoach first, then connect again.':
+    'ಮೊದಲು FitCoach ಸೆಟಪ್ ಮುಗಿಸಿ, ನಂತರ ಮತ್ತೆ ಸಂಪರ್ಕಿಸಿ.',
+  'Finish setting up': 'ಸೆಟಪ್ ಮುಗಿಸಿ',
+  'Allow {app} to use your FitCoach data?': '{app} ಗೆ ನಿಮ್ಮ FitCoach ಡೇಟಾ ಬಳಸಲು ಅನುಮತಿಸಬೇಕೆ?',
+  'Signed in as {email}': '{email} ಆಗಿ ಲಾಗಿನ್ ಆಗಿದ್ದೀರಿ',
+  'It will be able to:': 'ಇದು ಮಾಡಬಹುದು:',
+  'Read your profile, targets, food log, workouts, steps, sleep, water and weight':
+    'ನಿಮ್ಮ ಪ್ರೊಫೈಲ್, ಗುರಿಗಳು, ಆಹಾರ ಲಾಗ್, ವ್ಯಾಯಾಮ, ಹೆಜ್ಜೆಗಳು, ನಿದ್ರೆ, ನೀರು ಮತ್ತು ತೂಕ ಓದುವುದು',
+  'Add a meal or water to your log when you ask it to':
+    'ನೀವು ಕೇಳಿದಾಗ ನಿಮ್ಮ ಲಾಗ್‌ಗೆ ಊಟ ಅಥವಾ ನೀರು ಸೇರಿಸುವುದು',
+  'It will not be able to:': 'ಇದು ಮಾಡಲಾಗದು:',
+  'See your photos, chats or other people’s data': 'ನಿಮ್ಮ ಫೋಟೋಗಳು, ಚಾಟ್‌ಗಳು ಅಥವಾ ಇತರರ ಡೇಟಾ ನೋಡುವುದು',
+  'Change or delete what you logged, or your trainer’s plan and targets':
+    'ನೀವು ಲಾಗ್ ಮಾಡಿದ್ದನ್ನು, ಅಥವಾ ನಿಮ್ಮ ಟ್ರೈನರ್‌ನ ಯೋಜನೆ ಮತ್ತು ಗುರಿಗಳನ್ನು ಬದಲಿಸುವುದು ಅಥವಾ ಅಳಿಸುವುದು',
+  'Your data will go to the company that runs this chatbot (for example OpenAI or Anthropic) and is handled under their rules. The chatbot is not your trainer: calories are estimates, and for health questions ask your trainer or a doctor. You can disconnect any time in FitCoach → Me → ChatGPT, Claude, Gemini.':
+    'ನಿಮ್ಮ ಡೇಟಾ ಈ ಚಾಟ್‌ಬಾಟ್ ನಡೆಸುವ ಕಂಪನಿಗೆ (ಉದಾಹರಣೆಗೆ OpenAI ಅಥವಾ Anthropic) ಹೋಗುತ್ತದೆ ಮತ್ತು ಅವರ ನಿಯಮಗಳ ಪ್ರಕಾರ ನಿರ್ವಹಿಸಲಾಗುತ್ತದೆ. ಚಾಟ್‌ಬಾಟ್ ನಿಮ್ಮ ಟ್ರೈನರ್ ಅಲ್ಲ: ಕ್ಯಾಲೊರಿಗಳು ಅಂದಾಜು, ಆರೋಗ್ಯ ಪ್ರಶ್ನೆಗಳಿಗೆ ನಿಮ್ಮ ಟ್ರೈನರ್ ಅಥವಾ ವೈದ್ಯರನ್ನು ಕೇಳಿ. FitCoach → ನಾನು → ChatGPT, Claude, Gemini ನಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ಸಂಪರ್ಕ ತೆಗೆಯಬಹುದು.',
+  'kcal ·': 'kcal ·',
+  'Could not save. Check your connection and try again.': 'ಉಳಿಸಲಾಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ನೋಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+  'Use with ChatGPT, Claude or Gemini': 'ChatGPT, Claude ಅಥವಾ Gemini ಜೊತೆ ಬಳಸಿ',
+  'https://meet.google.com/…': 'https://meet.google.com/…',
+  'kcal · P': 'kcal · P',
+  them: 'ಅವರು',
+  'End this plan?': 'ಈ ಯೋಜನೆ ಕೊನೆಗೊಳಿಸಬೇಕೆ?',
+  '{name} will have no plan until you give a new one. Their history is kept.':
+    'ನೀವು ಹೊಸದನ್ನು ಕೊಡುವವರೆಗೆ {name} ಅವರಿಗೆ ಯಾವುದೇ ಯೋಜನೆ ಇರುವುದಿಲ್ಲ. ಅವರ ಹಿಂದಿನ ದಾಖಲೆಗಳು ಉಳಿಯುತ್ತವೆ.',
+  'End plan': 'ಯೋಜನೆ ಕೊನೆಗೊಳಿಸಿ',
+  'Weekly plan': 'ವಾರದ ಯೋಜನೆ',
+  ended: 'ಕೊನೆಗೊಂಡಿದೆ',
+  until: 'ವರೆಗೆ',
+  'An older plan: days follow each other in order. Give a weekly plan to use weekdays.':
+    'ಹಳೆಯ ಯೋಜನೆ: ದಿನಗಳು ಕ್ರಮವಾಗಿ ಒಂದರ ನಂತರ ಒಂದು ಬರುತ್ತವೆ. ವಾರದ ದಿನಗಳ ಪ್ರಕಾರ ಬೇಕಿದ್ದರೆ ವಾರದ ಯೋಜನೆ ಕೊಡಿ.',
+  "Edit {name}'s plan": '{name} ಅವರ ಯೋಜನೆ ಬದಲಿಸಿ',
+  'Open plan': 'ಯೋಜನೆ ತೆರೆಯಿರಿ',
+  'Muscles worked': 'ಕೆಲಸ ಮಾಡಿದ ಸ್ನಾಯುಗಳು',
+  'How they train': 'ಅವರು ಹೇಗೆ ತರಬೇತಿ ಮಾಡುತ್ತಾರೆ',
+  Gym: 'ಜಿಮ್',
+  Home: 'ಮನೆ',
+  'Pick both – it helps when choosing workouts for them.':
+    'ಎರಡನ್ನೂ ಆರಿಸಿ – ಅವರಿಗೆ ವ್ಯಾಯಾಮ ಆರಿಸುವಾಗ ಇದು ಸಹಾಯ ಮಾಡುತ್ತದೆ.',
+  'Give a different weekly plan': 'ಬೇರೆ ವಾರದ ಯೋಜನೆ ಕೊಡಿ',
+  'Build a weekly plan in the Workouts tab first.': 'ಮೊದಲು ವ್ಯಾಯಾಮ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ವಾರದ ಯೋಜನೆ ಮಾಡಿ.',
+  'Weekly plan given': 'ವಾರದ ಯೋಜನೆ ಕೊಡಲಾಗಿದೆ',
+  'Could not assign. Try again.': 'ನಿಯೋಜಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+  'Give a weekly plan': 'ವಾರದ ಯೋಜನೆ ಕೊಡಿ',
+  'Choose a weekly plan': 'ವಾರದ ಯೋಜನೆ ಆರಿಸಿ',
+  'Choose…': 'ಆರಿಸಿ…',
+  'They train at home, but this plan has gym exercises.':
+    'ಅವರು ಮನೆಯಲ್ಲಿ ತರಬೇತಿ ಮಾಡುತ್ತಾರೆ, ಆದರೆ ಈ ಯೋಜನೆಯಲ್ಲಿ ಜಿಮ್ ವ್ಯಾಯಾಮಗಳಿವೆ.',
+  Starts: 'ಆರಂಭ',
+  'Next Monday': 'ಮುಂದಿನ ಸೋಮವಾರ',
+  'Give this plan': 'ಈ ಯೋಜನೆ ಕೊಡಿ',
+  'Assign weekly plan': 'ವಾರದ ಯೋಜನೆ ನೀಡಿ',
+  'Weekly plan assigned': 'ವಾರದ ಯೋಜನೆ ನೀಡಲಾಗಿದೆ',
+  'on this plan now': 'ಈಗ ಈ ಯೋಜನೆಯಲ್ಲಿದ್ದಾರೆ',
+  'trains at home – this plan has gym exercises': 'ಮನೆಯಲ್ಲಿ ವ್ಯಾಯಾಮ ಮಾಡುತ್ತಾರೆ — ಈ ಯೋಜನೆಯಲ್ಲಿ ಜಿಮ್ ವ್ಯಾಯಾಮಗಳಿವೆ',
+  'Each person gets their own copy, which you can change for them later. It replaces their current plan; their history is kept.':
+    'ಪ್ರತಿಯೊಬ್ಬರಿಗೂ ಅವರದೇ ಪ್ರತಿ ಸಿಗುತ್ತದೆ, ಅದನ್ನು ನಂತರ ಅವರಿಗಾಗಿ ಬದಲಾಯಿಸಬಹುದು. ಇದು ಅವರ ಈಗಿನ ಯೋಜನೆಯ ಬದಲಿಗೆ ಬರುತ್ತದೆ; ಹಿಂದಿನ ದಾಖಲೆ ಉಳಿಯುತ್ತದೆ.',
+  'Me (My fitness)': 'ನಾನು (ನನ್ನ ಫಿಟ್‌ನೆಸ್)',
+  'Monday after': 'ಅದರ ಮುಂದಿನ ಸೋಮವಾರ',
+  'For how long': 'ಎಷ್ಟು ಸಮಯ',
+  'Until I change it': 'ನಾನು ಬದಲಾಯಿಸುವವರೆಗೆ',
+  '{n} weeks': '{n} ವಾರಗಳು',
+  'Pick people above': 'ಮೇಲೆ ಜನರನ್ನು ಆರಿಸಿ',
+  'Assign to {n}': '{n} ಜನರಿಗೆ ನೀಡಿ',
+  'Type the exercise name first.': 'ಮೊದಲು ವ್ಯಾಯಾಮದ ಹೆಸರು ಟೈಪ್ ಮಾಡಿ.',
+  'Could not reach the AI. Please try again.': 'AI ಸಂಪರ್ಕಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+  'Already in the library as "{name}". You can use that one instead.':
+    'ಲೈಬ್ರರಿಯಲ್ಲಿ ಈಗಾಗಲೇ "{name}" ಎಂದು ಇದೆ. ಬದಲಿಗೆ ಅದನ್ನೇ ಬಳಸಬಹುದು.',
+  'Looking it up…': 'ಹುಡುಕುತ್ತಿದೆ…',
+  'Ask AI again': 'AI ಅನ್ನು ಮತ್ತೆ ಕೇಳಿ',
+  'Fill details with AI': 'AI ಮೂಲಕ ವಿವರ ತುಂಬಿ',
+  'Type the name, then let the AI fill in muscles, equipment and form cues.':
+    'ಹೆಸರು ಟೈಪ್ ಮಾಡಿ, ನಂತರ AI ಸ್ನಾಯುಗಳು, ಉಪಕರಣ ಮತ್ತು ಸರಿಯಾದ ಭಂಗಿಯ ಸೂಚನೆಗಳನ್ನು ತುಂಬುತ್ತದೆ.',
+  'Filled in by AI – estimate.': 'AI ತುಂಬಿದೆ — ಅಂದಾಜು.',
+  'Check every field and change anything that is not right, then save.':
+    'ಪ್ರತಿ ವಿವರ ಪರಿಶೀಲಿಸಿ, ಸರಿ ಇಲ್ಲದ್ದನ್ನು ಬದಲಾಯಿಸಿ, ನಂತರ ಉಳಿಸಿ.',
+  'The AI did not recognise this as an exercise. Check the spelling, or fill in the details yourself.':
+    'AI ಇದನ್ನು ವ್ಯಾಯಾಮ ಎಂದು ಗುರುತಿಸಲಿಲ್ಲ. ಕಾಗುಣಿತ ಪರಿಶೀಲಿಸಿ, ಅಥವಾ ವಿವರಗಳನ್ನು ನೀವೇ ತುಂಬಿ.',
+  'Main muscles': 'ಮುಖ್ಯ ಸ್ನಾಯುಗಳು',
+  'Helper muscles (count half)': 'ಸಹಾಯಕ ಸ್ನಾಯುಗಳು (ಅರ್ಧ ಲೆಕ್ಕ)',
+  'Part of the session': 'ಸೆಷನ್‌ನ ಭಾಗ',
+  'Where can it be done?': 'ಎಲ್ಲಿ ಮಾಡಬಹುದು?',
+  'Gym only': 'ಜಿಮ್ ಮಾತ್ರ',
+  'Gym or home': 'ಜಿಮ್ ಅಥವಾ ಮನೆ',
+  'Home = dumbbells, resistance band, stepper or bodyweight.':
+    'ಮನೆ = ಡಂಬೆಲ್, ರೆಸಿಸ್ಟೆನ್ಸ್ ಬ್ಯಾಂಡ್, ಸ್ಟೆಪ್ಪರ್ ಅಥವಾ ದೇಹದ ತೂಕ.',
+  'https://': 'https://',
+  helpers: 'ಸಹಾಯಕ',
+  'Enter the minutes (and machine kcal 0–3,000 if you add it)':
+    'ನಿಮಿಷಗಳನ್ನು ನಮೂದಿಸಿ (ಮಷಿನ್ kcal ಸೇರಿಸಿದರೆ 0–3,000)',
+  'Enter the reps and kg': 'ರೆಪ್ಸ್ ಮತ್ತು kg ನಮೂದಿಸಿ',
+  'Enter the reps': 'ರೆಪ್ಸ್ ನಮೂದಿಸಿ',
+  'Set updated': 'ಸೆಟ್ ಬದಲಾಯಿಸಲಾಗಿದೆ',
+  "Couldn't change the set – check your internet and try again.":
+    'ಸೆಟ್ ಬದಲಾಯಿಸಲಾಗಲಿಲ್ಲ — ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+  'Remove set {n}?': 'ಸೆಟ್ {n} ತೆಗೆದುಹಾಕಬೇಕೆ?',
+  'Changing set {n}': 'ಸೆಟ್ {n} ಬದಲಾಯಿಸಲಾಗುತ್ತಿದೆ',
+  kg: 'kg',
+  'Cancel change': 'ಬದಲಾವಣೆ ರದ್ದುಮಾಡಿ',
+  'Change set {n}': 'ಸೆಟ್ {n} ಬದಲಾಯಿಸಿ',
+  'Remove set {n}': 'ಸೆಟ್ {n} ತೆಗೆದುಹಾಕಿ',
+  Muscle: 'ಸ್ನಾಯು',
+  'Any muscle': 'ಯಾವುದೇ ಸ್ನಾಯು',
+  'Cardio, yoga and other': 'ಕಾರ್ಡಿಯೋ, ಯೋಗ ಮತ್ತು ಇತರೆ',
+  'Not in the list?': 'ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲವೇ?',
+  'Add "{name}" as a new exercise': '"{name}" ಅನ್ನು ಹೊಸ ವ್ಯಾಯಾಮವಾಗಿ ಸೇರಿಸಿ',
+  'Add a new exercise': 'ಹೊಸ ವ್ಯಾಯಾಮ ಸೇರಿಸಿ',
+  'Save to my library and add': 'ನನ್ನ ಲೈಬ್ರರಿಗೆ ಉಳಿಸಿ ಮತ್ತು ಸೇರಿಸಿ',
+  'Added to your library': 'ನಿಮ್ಮ ಲೈಬ್ರರಿಗೆ ಸೇರಿಸಲಾಗಿದೆ',
+  Both: 'ಎರಡೂ',
+  'No workouts yet': 'ಇನ್ನೂ ವ್ಯಾಯಾಮಗಳಿಲ್ಲ',
+  'Warm-up': 'ವಾರ್ಮ್-ಅಪ್',
+  Stretch: 'ಸ್ಟ್ರೆಚ್',
+  Cardio: 'ಕಾರ್ಡಿಯೋ',
+  Mon: 'ಸೋಮ',
+  Tue: 'ಮಂಗಳ',
+  Wed: 'ಬುಧ',
+  Thu: 'ಗುರು',
+  Fri: 'ಶುಕ್ರ',
+  Sat: 'ಶನಿ',
+  Sun: 'ಭಾನು',
+  Monday: 'ಸೋಮವಾರ',
+  Tuesday: 'ಮಂಗಳವಾರ',
+  Wednesday: 'ಬುಧವಾರ',
+  Thursday: 'ಗುರುವಾರ',
+  Friday: 'ಶುಕ್ರವಾರ',
+  Saturday: 'ಶನಿವಾರ',
+  Sunday: 'ಭಾನುವಾರ',
+  'Muscle map': 'ಸ್ನಾಯು ನಕ್ಷೆ',
+  Front: 'ಮುಂಭಾಗ',
+  'of the planned muscle work for {period} done': '{period} ಯೋಜಿಸಿದ ಸ್ನಾಯು ಕೆಲಸ ಮುಗಿದಿದೆ',
+  'this week': 'ಈ ವಾರ',
+  '{n} set': '{n} ಸೆಟ್',
+  '{n} sets': '{n} ಸೆಟ್‌ಗಳು',
+  '{done} of {target} sets': '{target} ರಲ್ಲಿ {done} ಸೆಟ್‌ಗಳು',
+  'Not in the plan for {period}': '{period} ಯೋಜನೆಯಲ್ಲಿ ಇಲ್ಲ',
+  'Helper muscles count half a set.': 'ಸಹಾಯಕ ಸ್ನಾಯುಗಳಿಗೆ ಅರ್ಧ ಸೆಟ್ ಲೆಕ್ಕ.',
+  '(sets, helpers count half)': '(ಸೆಟ್‌ಗಳು, ಸಹಾಯಕ ಸ್ನಾಯುಗಳಿಗೆ ಅರ್ಧ ಲೆಕ್ಕ)',
+  Chest: 'ಎದೆ',
+  'Front shoulders': 'ಮುಂಭಾಗದ ಭುಜಗಳು',
+  'Side shoulders': 'ಪಕ್ಕದ ಭುಜಗಳು',
+  'Rear shoulders': 'ಹಿಂಭಾಗದ ಭುಜಗಳು',
+  Traps: 'ಟ್ರ್ಯಾಪ್ಸ್',
+  'Upper back': 'ಮೇಲಿನ ಬೆನ್ನು',
+  Lats: 'ಲ್ಯಾಟ್ಸ್',
+  'Lower back': 'ಕೆಳ ಬೆನ್ನು',
+  Biceps: 'ಬೈಸೆಪ್ಸ್',
+  Triceps: 'ಟ್ರೈಸೆಪ್ಸ್',
+  Forearms: 'ಮುಂಗೈ',
+  Abs: 'ಹೊಟ್ಟೆ (ಆ್ಯಬ್ಸ್)',
+  Obliques: 'ಪಕ್ಕದ ಹೊಟ್ಟೆ',
+  Glutes: 'ಪೃಷ್ಠ (ಗ್ಲೂಟ್ಸ್)',
+  'Thighs (front)': 'ತೊಡೆ (ಮುಂಭಾಗ)',
+  Hamstrings: 'ತೊಡೆಯ ಹಿಂಭಾಗ',
+  'Inner thighs': 'ಒಳ ತೊಡೆ',
+  'Outer hips': 'ಸೊಂಟದ ಹೊರಭಾಗ',
+  Calves: 'ಕಾಲಿನ ಮೀನಖಂಡ',
+  'Previous week': 'ಹಿಂದಿನ ವಾರ',
+  'This week': 'ಈ ವಾರ',
+  'Next week': 'ಮುಂದಿನ ವಾರ',
+  'Last week': 'ಕಳೆದ ವಾರ',
+  done: 'ಮಾಡಿದೆ',
+  missed: 'ತಪ್ಪಿದೆ',
+  rest: 'ವಿಶ್ರಾಂತಿ',
+  'Plan starts {date}': 'ಯೋಜನೆ {date} ರಂದು ಶುರು',
+  'Plan ends {date}': 'ಯೋಜನೆ {date} ರಂದು ಮುಗಿಯುತ್ತದೆ',
+  '{n} exercise': '{n} ವ್ಯಾಯಾಮ',
+  '{n} exercises': '{n} ವ್ಯಾಯಾಮಗಳು',
+  today: 'ಇಂದು',
+  'last week': 'ಕಳೆದ ವಾರ',
+  'these dates': 'ಈ ದಿನಾಂಕಗಳಲ್ಲಿ',
+  Show: 'ತೋರಿಸಿ',
+  'Choose dates…': 'ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ…',
+  To: 'ಇಲ್ಲಿಯವರೆಗೆ',
+  '“From” must be on or before “To”.': '“ಇಂದ” ದಿನಾಂಕ “ಇಲ್ಲಿಯವರೆಗೆ” ದಿನಾಂಕಕ್ಕಿಂತ ಮೊದಲು ಅಥವಾ ಅದೇ ಆಗಿರಬೇಕು.',
+  'Pick dates up to today.': 'ಇಂದಿನವರೆಗಿನ ದಿನಾಂಕಗಳನ್ನು ಆರಿಸಿ.',
+  'Pick up to {n} days.': 'ಗರಿಷ್ಠ {n} ದಿನಗಳನ್ನು ಆರಿಸಿ.',
+  'No sets logged {period}.': '{period} ಯಾವುದೇ ಸೆಟ್ ದಾಖಲಿಸಿಲ್ಲ.',
+  'Missed this week – do it today?': 'ಈ ವಾರ ತಪ್ಪಿದೆ – ಇಂದು ಮಾಡುವಿರಾ?',
+  'New weekly plan': 'ಹೊಸ ವಾರದ ಯೋಜನೆ',
+  'Give it a name, then choose a workout for each day.': 'ಹೆಸರು ಕೊಡಿ, ನಂತರ ಪ್ರತಿ ದಿನಕ್ಕೆ ವ್ಯಾಯಾಮ ಆರಿಸಿ.',
+  'Give it a name, then add exercises.': 'ಹೆಸರು ಕೊಡಿ, ನಂತರ ವ್ಯಾಯಾಮಗಳನ್ನು ಸೇರಿಸಿ.',
+  'e.g. 4-day gym – beginner': 'ಉದಾ. 4 ದಿನದ ಜಿಮ್ – ಆರಂಭಿಕರಿಗೆ',
+  'e.g. Chest & triceps': 'ಉದಾ. ಎದೆ & ಟ್ರೈಸೆಪ್ಸ್',
+  'Could not create it. Try again.': 'ರಚಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+  'Weekly plans': 'ವಾರದ ಯೋಜನೆಗಳು',
+  'A weekly plan sets a workout for each day. Assigning it gives each client their own copy, which you can change for them.':
+    'ವಾರದ ಯೋಜನೆ ಪ್ರತಿ ದಿನಕ್ಕೆ ಒಂದು ವ್ಯಾಯಾಮ ನಿಗದಿಪಡಿಸುತ್ತದೆ. ಇದನ್ನು ಕೊಟ್ಟಾಗ ಪ್ರತಿ ಕ್ಲೈಂಟ್‌ಗೆ ತಮ್ಮದೇ ಪ್ರತಿ ಸಿಗುತ್ತದೆ, ಅದನ್ನು ನೀವು ಅವರಿಗಾಗಿ ಬದಲಿಸಬಹುದು.',
+  'Start with the Workouts tab: build a few workouts, then tap + here.':
+    'ವ್ಯಾಯಾಮ ಟ್ಯಾಬ್‌ನಿಂದ ಶುರುಮಾಡಿ: ಕೆಲವು ವ್ಯಾಯಾಮಗಳನ್ನು ರಚಿಸಿ, ನಂತರ ಇಲ್ಲಿ + ಒತ್ತಿ.',
+  'No weekly plans yet. Tap + to build one.': 'ಇನ್ನೂ ವಾರದ ಯೋಜನೆ ಇಲ್ಲ. ರಚಿಸಲು + ಒತ್ತಿ.',
+  'Older plans (days in order, no weekdays)': 'ಹಳೆಯ ಯೋಜನೆಗಳು (ದಿನಗಳು ಕ್ರಮವಾಗಿ, ವಾರದ ದಿನಗಳಿಲ್ಲ)',
+  '{n} client': '{n} ಕ್ಲೈಂಟ್',
+  '{n} clients': '{n} ಕ್ಲೈಂಟ್‌ಗಳು',
+  'No workouts yet. Tap + to group exercises into a workout, e.g. "Chest & triceps".':
+    'ಇನ್ನೂ ವ್ಯಾಯಾಮಗಳಿಲ್ಲ. ವ್ಯಾಯಾಮಗಳನ್ನು ಒಂದು ವರ್ಕೌಟ್ ಆಗಿ ಗುಂಪು ಮಾಡಲು + ಒತ್ತಿ, ಉದಾ. "ಎದೆ & ಟ್ರೈಸೆಪ್ಸ್".',
+  '{n} workout days a week': 'ವಾರಕ್ಕೆ {n} ವ್ಯಾಯಾಮ ದಿನಗಳು',
+  'This weekly plan no longer exists.': 'ಈ ವಾರದ ಯೋಜನೆ ಈಗ ಇಲ್ಲ.',
+  'Up to 3 workouts per day': 'ದಿನಕ್ಕೆ ಗರಿಷ್ಠ 3 ವ್ಯಾಯಾಮಗಳು',
+  'Workout for {day}': '{day} ದಿನದ ವ್ಯಾಯಾಮ',
+  '+ Create a new workout': '+ ಹೊಸ ವ್ಯಾಯಾಮ ರಚಿಸಿ',
+  'Duplicate weekly plan': 'ವಾರದ ಯೋಜನೆಯ ನಕಲು ಮಾಡಿ',
+  'Delete weekly plan': 'ವಾರದ ಯೋಜನೆ ಅಳಿಸಿ',
+  'Delete this weekly plan?': 'ಈ ವಾರದ ಯೋಜನೆ ಅಳಿಸಬೇಕೆ?',
+  'Clients who follow it keep their own copy and their logged workouts.':
+    'ಇದನ್ನು ಅನುಸರಿಸುವ ಕ್ಲೈಂಟ್‌ಗಳಿಗೆ ಅವರ ಪ್ರತಿ ಮತ್ತು ದಾಖಲಿಸಿದ ವ್ಯಾಯಾಮಗಳು ಉಳಿಯುತ್ತವೆ.',
+  You: 'ನೀವು',
+  Someone: 'ಯಾರೋ',
+  Rest: 'ವಿಶ್ರಾಂತಿ',
+  'Add a workout on {day}': '{day} ದಿನಕ್ಕೆ ವ್ಯಾಯಾಮ ಸೇರಿಸಿ',
+  'Tap + next to a day to add a workout.': 'ವ್ಯಾಯಾಮ ಸೇರಿಸಲು ದಿನದ ಪಕ್ಕದ + ಒತ್ತಿ.',
+  '{n} rest days': '{n} ವಿಶ್ರಾಂತಿ ದಿನಗಳು',
+  'Following it now: {names}': 'ಈಗ ಅನುಸರಿಸುತ್ತಿರುವವರು: {names}',
+  'Muscles over the week': 'ವಾರದಲ್ಲಿ ಸ್ನಾಯುಗಳು',
+  'Not trained this week: {names}': 'ಈ ವಾರ ವ್ಯಾಯಾಮ ಮಾಡದವು: {names}',
+  Change: 'ಬದಲಿಸಿ',
+  'Your plan ended on {date}.': 'ನಿಮ್ಮ ಯೋಜನೆ {date} ರಂದು ಮುಗಿಯಿತು.',
+  'Your plan starts on {date}.': 'ನಿಮ್ಮ ಯೋಜನೆ {date} ರಂದು ಶುರುವಾಗುತ್ತದೆ.',
+  'Rest day today 🌿 Enjoy it.': 'ಇಂದು ವಿಶ್ರಾಂತಿ ದಿನ 🌿 ಆನಂದಿಸಿ.',
+  'Missed this week – do one today?': 'ಈ ವಾರ ತಪ್ಪಿದೆ – ಇಂದು ಒಂದನ್ನು ಮಾಡುವಿರಾ?',
+  'My muscles': 'ನನ್ನ ಸ್ನಾಯುಗಳು',
+  'Build a weekly plan in the Workouts tab, then follow it here – or use My workouts below.':
+    'ವ್ಯಾಯಾಮ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ವಾರದ ಯೋಜನೆ ರಚಿಸಿ, ನಂತರ ಇಲ್ಲಿ ಅನುಸರಿಸಿ – ಅಥವಾ ಕೆಳಗಿನ ನನ್ನ ವ್ಯಾಯಾಮಗಳನ್ನು ಬಳಸಿ.',
+  'older plan': 'ಹಳೆಯ ಯೋಜನೆ',
+  'A workout can have up to 30 exercises': 'ಒಂದು ವ್ಯಾಯಾಮ ಸೆಷನ್‌ನಲ್ಲಿ ಗರಿಷ್ಠ 30 ವ್ಯಾಯಾಮಗಳು',
+  'Duplicate workout': 'ವ್ಯಾಯಾಮದ ನಕಲು ಮಾಡಿ',
+  'It is also removed from your weekly plans. Clients who already have it in their plan keep their copy.':
+    'ಇದು ನಿಮ್ಮ ವಾರದ ಯೋಜನೆಗಳಿಂದಲೂ ತೆಗೆಯಲ್ಪಡುತ್ತದೆ. ಈಗಾಗಲೇ ಯೋಜನೆಯಲ್ಲಿ ಇದನ್ನು ಹೊಂದಿರುವ ಕ್ಲೈಂಟ್‌ಗಳಿಗೆ ಅವರ ಪ್ರತಿ ಉಳಿಯುತ್ತದೆ.',
+  'Where is it done?': 'ಎಲ್ಲಿ ಮಾಡಲಾಗುತ್ತದೆ?',
+  'Needs gym equipment: {names}': 'ಜಿಮ್ ಉಪಕರಣ ಬೇಕು: {names}',
+  'Muscles this workout works': 'ಈ ವ್ಯಾಯಾಮ ಕೆಲಸ ಮಾಡಿಸುವ ಸ್ನಾಯುಗಳು',
+  'Workout name': 'ವ್ಯಾಯಾಮದ ಹೆಸರು',
+  'Save name and notes': 'ಹೆಸರು ಮತ್ತು ಟಿಪ್ಪಣಿ ಉಳಿಸಿ',
 };
