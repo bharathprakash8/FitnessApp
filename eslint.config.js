@@ -8,7 +8,7 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig([
   // Edge Functions run on Deno and are checked separately.
-  globalIgnores(['dist', 'dev-dist', 'android', 'node_modules', 'supabase/functions']),
+  globalIgnores(['dist', 'dev-dist', 'android', 'node_modules', 'supabase/functions', 'promo-video']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

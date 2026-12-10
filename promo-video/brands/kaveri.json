@@ -1,0 +1,24 @@
+{
+  "id": "kaveri",
+  "gymName": "Kaveri Strength Studio",
+  "appName": "Kaveri Coach",
+  "tagline": "Stronger every day, not just on gym days.",
+  "logo": "kaveri/logo.svg",
+  "colors": {
+    "primary": "#0E7C66",
+    "accent": "#C6FF3D",
+    "dark": "#04110D",
+    "light": "#F3FBF8"
+  },
+  "trainerName": "Anil",
+  "memberName": "Divya",
+  "city": "Mysuru",
+  "contact": {
+    "phone": "+91 90000 00000",
+    "website": "",
+    "instagram": "@kaveri.strength"
+  },
+  "cta": "Book your free trial week",
+  "voice": "am_michael",
+  "voiceSpeed": 1.05
+}

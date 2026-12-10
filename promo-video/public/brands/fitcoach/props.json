@@ -1,0 +1,128 @@
+{
+ "brand": {
+  "id": "fitcoach",
+  "gymName": "FitCoach",
+  "appName": "FitCoach",
+  "tagline": "Coaching that goes home with your members.",
+  "logo": null,
+  "colors": {
+   "primary": "#B8492A",
+   "accent": "#F2A33A",
+   "dark": "#1A0F0A",
+   "light": "#FBF6EE"
+  },
+  "trainerName": "Ravi",
+  "memberName": "Priya",
+  "city": "Bengaluru",
+  "contact": {
+   "phone": "",
+   "website": "",
+   "instagram": ""
+  },
+  "cta": "Bring FitCoach to your gym",
+  "voice": "af_heart",
+  "voiceSpeed": 1.05
+ },
+ "timings": {
+  "total": 98.22,
+  "drop": 6.5,
+  "scenes": [
+   {
+    "id": "hook",
+    "start": 0,
+    "length": 6.5,
+    "voStart": 0.6,
+    "voLength": 4.294,
+    "text": "Your members train with you for one hour a day. What happens in the other twenty-three?"
+   },
+   {
+    "id": "intro",
+    "start": 6.5,
+    "length": 6,
+    "voStart": 7.1,
+    "voLength": 4.115,
+    "text": "Meet FitCoach. Your gym’s own coaching app, on Android and iPhone."
+   },
+   {
+    "id": "admin",
+    "start": 12.5,
+    "length": 6.961,
+    "voStart": 13.1,
+    "voLength": 5.811,
+    "text": "Add members in seconds, map each one to a trainer, and send a one-time setup code straight on WhatsApp."
+   },
+   {
+    "id": "food",
+    "start": 19.461,
+    "length": 11.485,
+    "voStart": 20.061,
+    "voLength": 10.335,
+    "text": "Members just snap their plate. A.I. recognises Indian food, idli, dosa, rajma chawal, and estimates calories and protein. Every number stays editable."
+   },
+   {
+    "id": "portion",
+    "start": 30.947,
+    "length": 6.098,
+    "voStart": 31.547,
+    "voLength": 4.948,
+    "text": "Not sure how much to eat? One tap works out the right portion for what is left of the day."
+   },
+   {
+    "id": "workouts",
+    "start": 37.044,
+    "length": 11.134,
+    "voStart": 37.645,
+    "voLength": 9.984,
+    "text": "Trainers build weekly plans from almost one hundred and fifty exercises. Members log every set with a rest timer, and a muscle map shows what they have trained this week."
+   },
+   {
+    "id": "burn",
+    "start": 48.178,
+    "length": 6.888,
+    "voStart": 48.779,
+    "voLength": 5.738,
+    "text": "Calories burnt flow in from Health Connect and Apple Health, and the app makes sure nothing is counted twice."
+   },
+   {
+    "id": "coach",
+    "start": 55.067,
+    "length": 11.76,
+    "voStart": 55.667,
+    "voLength": 10.61,
+    "text": "A built-in A.I. coach answers questions in English or Kannada, sends morning and evening nudges, and suggests changes. Your trainers stay in control and approve them."
+   },
+   {
+    "id": "trainer",
+    "start": 66.827,
+    "length": 10.182,
+    "voStart": 67.427,
+    "voLength": 9.032,
+    "text": "Every morning, Ravi sees who needs attention: no food logged, missed workouts, eating far off target. Weekly summaries are drafted, ready to share."
+   },
+   {
+    "id": "sessions",
+    "start": 77.008,
+    "length": 5.545,
+    "voStart": 77.608,
+    "voLength": 4.395,
+    "text": "Book in-person or Google Meet sessions, and let reminders go out on their own."
+   },
+   {
+    "id": "more",
+    "start": 82.553,
+    "length": 9.666,
+    "voStart": 83.153,
+    "voLength": 8.516,
+    "text": "Progress charts, weight, water and photos. It even works offline. And it is private by design: each member sees only their own data."
+   },
+   {
+    "id": "outro",
+    "start": 92.219,
+    "length": 6.001,
+    "voStart": 92.819,
+    "voLength": 2.601,
+    "text": "FitCoach. Coaching that goes home with your members."
+   }
+  ]
+ }
+}

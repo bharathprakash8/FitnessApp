@@ -1,0 +1,102 @@
+{
+ "total": 107.114,
+ "drop": 6.5,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0.0,
+   "length": 6.5,
+   "voStart": 0.6,
+   "voLength": 4.734,
+   "text": "Your members train with you for one hour a day. What happens in the other twenty-three?"
+  },
+  {
+   "id": "intro",
+   "start": 6.5,
+   "length": 7.684,
+   "voStart": 7.1,
+   "voLength": 6.534,
+   "text": "Meet Kaveri Coach, by Kaveri Strength Studio. Your gym’s own coaching app, on Android and iPhone."
+  },
+  {
+   "id": "admin",
+   "start": 14.184,
+   "length": 7.616,
+   "voStart": 14.784,
+   "voLength": 6.466,
+   "text": "Add members in seconds, map each one to a trainer, and send a one-time setup code straight on WhatsApp."
+  },
+  {
+   "id": "food",
+   "start": 21.8,
+   "length": 12.1,
+   "voStart": 22.4,
+   "voLength": 10.95,
+   "text": "Members just snap their plate. A.I. recognises Indian food, idli, dosa, rajma chawal, and estimates calories and protein. Every number stays editable."
+  },
+  {
+   "id": "portion",
+   "start": 33.9,
+   "length": 6.461,
+   "voStart": 34.5,
+   "voLength": 5.311,
+   "text": "Not sure how much to eat? One tap works out the right portion for what is left of the day."
+  },
+  {
+   "id": "workouts",
+   "start": 40.361,
+   "length": 11.98,
+   "voStart": 40.961,
+   "voLength": 10.83,
+   "text": "Trainers build weekly plans from almost one hundred and fifty exercises. Members log every set with a rest timer, and a muscle map shows what they have trained this week."
+  },
+  {
+   "id": "burn",
+   "start": 52.34,
+   "length": 7.272,
+   "voStart": 52.941,
+   "voLength": 6.122,
+   "text": "Calories burnt flow in from Health Connect and Apple Health, and the app makes sure nothing is counted twice."
+  },
+  {
+   "id": "coach",
+   "start": 59.612,
+   "length": 12.451,
+   "voStart": 60.212,
+   "voLength": 11.301,
+   "text": "A built-in A.I. coach answers questions in English or Kannada, sends morning and evening nudges, and suggests changes. Your trainers stay in control and approve them."
+  },
+  {
+   "id": "trainer",
+   "start": 72.063,
+   "length": 10.718,
+   "voStart": 72.663,
+   "voLength": 9.568,
+   "text": "Every morning, Anil sees who needs attention: no food logged, missed workouts, eating far off target. Weekly summaries are drafted, ready to share."
+  },
+  {
+   "id": "sessions",
+   "start": 82.781,
+   "length": 6.039,
+   "voStart": 83.381,
+   "voLength": 4.889,
+   "text": "Book in-person or Google Meet sessions, and let reminders go out on their own."
+  },
+  {
+   "id": "more",
+   "start": 88.82,
+   "length": 10.351,
+   "voStart": 89.42,
+   "voLength": 9.201,
+   "text": "Progress charts, weight, water and photos. It even works offline. And it is private by design: each member sees only their own data."
+  },
+  {
+   "id": "outro",
+   "start": 99.17,
+   "length": 7.944,
+   "voStart": 99.77,
+   "voLength": 4.544,
+   "text": "Kaveri Strength Studio. Stronger every day, not just on gym days."
+  }
+ ]
+}

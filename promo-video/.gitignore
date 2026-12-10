@@ -1,0 +1,5 @@
+node_modules/
+out/
+.voice/
+public/brands/*/*.wav
+public/brands/*/job.json

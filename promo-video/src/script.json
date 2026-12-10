@@ -1,0 +1,55 @@
+{
+  "_note": "Voiceover, one line per scene. {gym} {app} {byGym} {trainer} {member} {tagline} come from the brand file. Keep every claim true to what the app does.",
+  "scenes": [
+    {
+      "id": "hook",
+      "text": "Your members train with you for one hour a day. What happens in the other twenty-three?",
+      "min": 6.5
+    },
+    {
+      "id": "intro",
+      "text": "Meet {app}{byGym}. Your gym’s own coaching app, on Android and iPhone.",
+      "min": 6.0
+    },
+    {
+      "id": "admin",
+      "text": "Add members in seconds, map each one to a trainer, and send a one-time setup code straight on WhatsApp."
+    },
+    {
+      "id": "food",
+      "text": "Members just snap their plate. A.I. recognises Indian food, idli, dosa, rajma chawal, and estimates calories and protein. Every number stays editable."
+    },
+    {
+      "id": "portion",
+      "text": "Not sure how much to eat? One tap works out the right portion for what is left of the day."
+    },
+    {
+      "id": "workouts",
+      "text": "Trainers build weekly plans from almost one hundred and fifty exercises. Members log every set with a rest timer, and a muscle map shows what they have trained this week."
+    },
+    {
+      "id": "burn",
+      "text": "Calories burnt flow in from Health Connect and Apple Health, and the app makes sure nothing is counted twice."
+    },
+    {
+      "id": "coach",
+      "text": "A built-in A.I. coach answers questions in English or Kannada, sends morning and evening nudges, and suggests changes. Your trainers stay in control and approve them."
+    },
+    {
+      "id": "trainer",
+      "text": "Every morning, {trainer} sees who needs attention: no food logged, missed workouts, eating far off target. Weekly summaries are drafted, ready to share."
+    },
+    {
+      "id": "sessions",
+      "text": "Book in-person or Google Meet sessions, and let reminders go out on their own."
+    },
+    {
+      "id": "more",
+      "text": "Progress charts, weight, water and photos. It even works offline. And it is private by design: each member sees only their own data."
+    },
+    {
+      "id": "outro",
+      "text": "{gym}. {tagline}"
+    }
+  ]
+}
