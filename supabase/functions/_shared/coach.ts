@@ -230,11 +230,9 @@ export async function activePlan(db: SupabaseClient, clientId: string) {
     .eq('client_id', clientId)
     .eq('is_active', true)
     .maybeSingle();
-  // deno-lint-ignore no-explicit-any
-  const plan = (data as any)?.workout_plans;
+  const plan = (data as unknown as { workout_plans?: PlanRow | null } | null)?.workout_plans;
   if (!plan) return null;
-  // deno-lint-ignore no-explicit-any
-  const rawDays = (plan.plan_days ?? []) as any[];
+  const rawDays = plan.plan_days ?? [];
   // Weekly plans (29 Nov 2026): each day has a weekday (1 = Monday); older plans rotate.
   const weekly = rawDays.some((d) => d.weekday != null);
   return {
@@ -251,8 +249,7 @@ export async function activePlan(db: SupabaseClient, clientId: string) {
         weekday: (d.weekday ?? null) as number | null,
         // The weekday goes into the title so the AI coach sees which day each workout is for.
         title: d.weekday ? `${WEEKDAYS[d.weekday - 1]} – ${d.title}` : (d.title as string),
-        // deno-lint-ignore no-explicit-any
-        exercises: ((d.plan_exercises ?? []) as any[])
+        exercises: (d.plan_exercises ?? [])
           .sort((a, b) => a.sort_order - b.sort_order)
           .map((pe) => ({
             name: pe.exercises?.name as string,
@@ -262,6 +259,28 @@ export async function activePlan(db: SupabaseClient, clientId: string) {
           })),
       })),
   };
+}
+
+interface PlanRow {
+  id: string;
+  name: string;
+  trainer_id: string;
+  plan_days:
+    | {
+        id: string;
+        day_index: number;
+        weekday: number | null;
+        title: string;
+        plan_exercises:
+          | {
+              sort_order: number;
+              sets: number;
+              reps: string | null;
+              exercises: { name: string; log_type: string; safety_tags: string[] | null } | null;
+            }[]
+          | null;
+      }[]
+    | null;
 }
 
 /** Safety tags every exercise must have for this person (age and conditions). */
@@ -333,20 +352,18 @@ export async function personSummary(db: SupabaseClient, p: CoachPerson, today: s
       protein_g: Math.round(list.reduce((s, m) => s + Number(m.protein_g ?? 0), 0)),
       meals: list.map((m) => ({
         type: m.meal_type,
-        // deno-lint-ignore no-explicit-any
-        items: ((m.items ?? []) as any[])
-          .map((i) => `${i.name} (${i.portion}) ${Math.round(i.calories)}`)
+        items: ((m.items ?? []) as { name?: string; portion?: string; calories?: number }[])
+          .map((i) => `${i.name} (${i.portion}) ${Math.round(Number(i.calories ?? 0))}`)
           .join(', '),
         kcal: m.total_calories,
       })),
     };
   };
-  // deno-lint-ignore no-explicit-any
   const workouts = new Map<string, Map<string, number>>();
   for (const l of logs.data ?? []) {
     const byDay = workouts.get(l.performed_on) ?? new Map<string, number>();
-    // deno-lint-ignore no-explicit-any
-    const name = (l as any).exercises?.name ?? 'exercise';
+    const name =
+      (l as unknown as { exercises?: { name?: string } | null }).exercises?.name ?? 'exercise';
     byDay.set(name, (byDay.get(name) ?? 0) + 1);
     workouts.set(l.performed_on, byDay);
   }

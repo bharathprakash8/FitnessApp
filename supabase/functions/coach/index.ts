@@ -412,13 +412,14 @@ async function runAction(ctx: Ctx, a: ActionInput, apply: boolean) {
         .select('plan_exercises(exercises(name, safety_tags))')
         .eq('plan_id', plan.id);
       const need = requiredTags(p, localDate(p.timezone || IST));
-      // deno-lint-ignore no-explicit-any
-      const unsafe = ((ex ?? []) as any[])
+      type PlanDayEx = {
+        plan_exercises:
+          { exercises: { name: string; safety_tags: string[] | null } | null }[] | null;
+      };
+      const unsafe = ((ex ?? []) as unknown as PlanDayEx[])
         .flatMap((d) => d.plan_exercises ?? [])
-        // deno-lint-ignore no-explicit-any
-        .filter((pe: any) => need.some((t) => !(pe.exercises?.safety_tags ?? []).includes(t)))
-        // deno-lint-ignore no-explicit-any
-        .map((pe: any) => pe.exercises?.name);
+        .filter((pe) => need.some((t) => !(pe.exercises?.safety_tags ?? []).includes(t)))
+        .map((pe) => pe.exercises?.name);
       if (unsafe.length) throw new Refused(`Plan not safe for this person: ${unsafe.join(', ')}`);
       const current = await activePlan(db, p.id);
       if (apply) {
