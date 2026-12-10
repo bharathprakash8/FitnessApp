@@ -82,27 +82,40 @@ export interface Totals {
   fat_g: number;
 }
 
+// Grams are added up exactly and rounded once at the end (rounding after every item drifted
+// by up to 0.05 g per item).
+const rounded = (t: Totals): Totals => ({
+  calories: t.calories,
+  protein_g: r1(t.protein_g),
+  carbs_g: r1(t.carbs_g),
+  fat_g: r1(t.fat_g),
+});
+
 export function totalsOf(items: MealItem[]): Totals {
-  return items.reduce<Totals>(
-    (t, i) => ({
-      calories: t.calories + Math.round(Number(i.calories) || 0),
-      protein_g: r1(t.protein_g + (Number(i.protein_g) || 0)),
-      carbs_g: r1(t.carbs_g + (Number(i.carbs_g) || 0)),
-      fat_g: r1(t.fat_g + (Number(i.fat_g) || 0)),
-    }),
-    { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 },
+  return rounded(
+    items.reduce<Totals>(
+      (t, i) => ({
+        calories: t.calories + Math.round(Number(i.calories) || 0),
+        protein_g: t.protein_g + (Number(i.protein_g) || 0),
+        carbs_g: t.carbs_g + (Number(i.carbs_g) || 0),
+        fat_g: t.fat_g + (Number(i.fat_g) || 0),
+      }),
+      { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 },
+    ),
   );
 }
 
 export function mealTotals(meals: MealLog[]): Totals {
-  return meals.reduce<Totals>(
-    (t, m) => ({
-      calories: t.calories + m.total_calories,
-      protein_g: r1(t.protein_g + Number(m.protein_g)),
-      carbs_g: r1(t.carbs_g + Number(m.carbs_g)),
-      fat_g: r1(t.fat_g + Number(m.fat_g)),
-    }),
-    { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 },
+  return rounded(
+    meals.reduce<Totals>(
+      (t, m) => ({
+        calories: t.calories + (Number(m.total_calories) || 0),
+        protein_g: t.protein_g + (Number(m.protein_g) || 0),
+        carbs_g: t.carbs_g + (Number(m.carbs_g) || 0),
+        fat_g: t.fat_g + (Number(m.fat_g) || 0),
+      }),
+      { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 },
+    ),
   );
 }
 
