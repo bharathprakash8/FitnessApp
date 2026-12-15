@@ -88,7 +88,7 @@ function Bests({ logs }: { logs: LogWithExercise[] }) {
   return (
     <IonList inset>
       {bests.map((b) => (
-        <IonItem key={b.exerciseId}>
+        <IonItem key={b.key}>
           <IonLabel>
             <h3>{b.name}</h3>
             <p>{formatDate(b.date)}</p>

@@ -8,6 +8,7 @@ import {
   nextDay,
   personalBests,
   prescription,
+  setKindOf,
   todaysWorkout,
   weekStart,
   weekView,
@@ -147,6 +148,22 @@ describe('formatting', () => {
     ).toBe('20 min (180 kcal)');
   });
 
+  test('sets with holds: hold only, reps + hold, weighted hold; each set its own kind', () => {
+    const v = (o: object) => ({ reps: null, weight_kg: null, duration_min: null, ...o });
+    expect(formatSet(v({ hold_seconds: 45 }), 'bodyweight')).toBe('45 s hold');
+    expect(formatSet(v({ hold_seconds: 90 }), 'timed')).toBe('1 min 30 s hold');
+    expect(formatSet(v({ reps: 10, hold_seconds: 20 }), 'bodyweight')).toBe('10 reps + 20 s hold');
+    expect(formatSet(v({ reps: 8, weight_kg: 20, hold_seconds: 5 }), 'weights')).toBe(
+      '20 kg × 8 + 5 s hold',
+    );
+    expect(formatSet(v({ weight_kg: 24, hold_seconds: 30 }), 'weights')).toBe('24 kg · 30 s hold');
+    expect(setKindOf(v({ reps: 12 }), 'bodyweight')).toBe('reps');
+    expect(setKindOf(v({ hold_seconds: 30 }), 'bodyweight')).toBe('hold');
+    expect(setKindOf(v({ reps: 5, hold_seconds: 30 }), 'timed')).toBe('reps_hold');
+    expect(setKindOf(v({ duration_min: 3 }), 'timed')).toBe('minutes');
+    expect(setKindOf(v({ reps: 20 }), 'timed')).toBe('reps');
+  });
+
   test('parts in order: warm-up, workout, stretch, cardio; empty parts left out', () => {
     const items = [{ c: 'stretch' }, { c: null }, { c: 'warm_up' }, { c: 'weird' }];
     const groups = byCategory(items, (i) => ({ category: i.c }));
@@ -166,6 +183,7 @@ const wlog = (o: Partial<LogWithExercise> & { ex: string; type: string; cat?: st
     reps: o.reps ?? null,
     weight_kg: o.weight_kg ?? null,
     duration_min: o.duration_min ?? null,
+    hold_seconds: o.hold_seconds ?? null,
     source: o.source ?? 'plan',
     logged_by: o.logged_by ?? null,
     exercises: { name: o.ex, log_type: o.type, category: o.cat ?? 'workout' },
@@ -183,6 +201,18 @@ describe('history', () => {
     expect(bests.map((b) => `${b.name}: ${b.text} ${b.date}`)).toEqual([
       `Bench: 50 kg × 6 ${MON}`,
       `Plank: 2 min ${WED}`,
+    ]);
+  });
+
+  test('personal bests: longest hold kept apart from most reps', () => {
+    const bests = personalBests([
+      wlog({ ex: 'Plank', type: 'bodyweight', hold_seconds: 60 }),
+      wlog({ ex: 'Plank', type: 'bodyweight', hold_seconds: 95, performed_on: MON }),
+      wlog({ ex: 'Plank', type: 'bodyweight', reps: 12, hold_seconds: 10 }),
+    ]);
+    expect(bests.map((b) => `${b.key}: ${b.text}`).sort()).toEqual([
+      'Plank: 12 reps + 10 s hold',
+      'Plank:hold: 1 min 35 s hold',
     ]);
   });
 

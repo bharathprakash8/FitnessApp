@@ -334,7 +334,7 @@ export async function personSummary(db: SupabaseClient, p: CoachPerson, today: s
       .order('eaten_at'),
     db
       .from('workout_logs')
-      .select('performed_on, set_number, reps, weight_kg, duration_min, source, exercises(name)')
+      .select('performed_on, set_number, reps, weight_kg, duration_min, hold_seconds, source, exercises(name)')
       .eq('client_id', p.id)
       .gte('performed_on', addDays(today, -6)),
     db

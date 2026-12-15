@@ -1500,4 +1500,17 @@ export const kn: Record<string, string> = {
   'Muscles this workout works': 'ಈ ವ್ಯಾಯಾಮ ಕೆಲಸ ಮಾಡಿಸುವ ಸ್ನಾಯುಗಳು',
   'Workout name': 'ವ್ಯಾಯಾಮದ ಹೆಸರು',
   'Save name and notes': 'ಹೆಸರು ಮತ್ತು ಟಿಪ್ಪಣಿ ಉಳಿಸಿ',
+  'What kind of exercise is {name}?': '{name} ಯಾವ ರೀತಿಯ ವ್ಯಾಯಾಮ?',
+  'Changes it everywhere this exercise is used.': 'ಈ ವ್ಯಾಯಾಮ ಬಳಸಿದ ಎಲ್ಲ ಕಡೆ ಬದಲಾಗುತ್ತದೆ.',
+  'Moved to {part}': '{part} ಗೆ ಸರಿಸಲಾಗಿದೆ',
+  "Couldn't change the type – check your internet and try again.":
+    'ಪ್ರಕಾರ ಬದಲಿಸಲಾಗಲಿಲ್ಲ – ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+  'Exercise type: {part}. Change': 'ವ್ಯಾಯಾಮದ ಪ್ರಕಾರ: {part}. ಬದಲಿಸಿ',
+  Hold: 'ಹಿಡಿತ',
+  'Reps + hold': 'ರೆಪ್ಸ್ + ಹಿಡಿತ',
+  'Hold (sec)': 'ಹಿಡಿತ (ಸೆಕೆಂಡು)',
+  'Enter the kg and the seconds held (1–3,600)': 'ಕೆಜಿ ಮತ್ತು ಹಿಡಿದ ಸೆಕೆಂಡುಗಳನ್ನು ನಮೂದಿಸಿ (1–3,600)',
+  'Enter the seconds held (1–3,600)': 'ಹಿಡಿದ ಸೆಕೆಂಡುಗಳನ್ನು ನಮೂದಿಸಿ (1–3,600)',
+  'Enter the kg, reps and seconds held': 'ಕೆಜಿ, ರೆಪ್ಸ್ ಮತ್ತು ಹಿಡಿದ ಸೆಕೆಂಡುಗಳನ್ನು ನಮೂದಿಸಿ',
+  'Enter the reps and seconds held': 'ರೆಪ್ಸ್ ಮತ್ತು ಹಿಡಿದ ಸೆಕೆಂಡುಗಳನ್ನು ನಮೂದಿಸಿ',
 };

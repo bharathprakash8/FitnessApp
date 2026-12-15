@@ -13,6 +13,7 @@ import {
 import { supabase } from '../../lib/supabase';
 import {
   sortPlan,
+  type Category,
   type Exercise,
   type LogWithExercise,
   type PlanAssignment,
@@ -106,6 +107,25 @@ export async function fetchExerciseDraft(name: string): Promise<ExerciseDraft> {
 export const exerciseKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /** Exercises used in plans or logs can't be deleted, so they are archived (hidden). */
+/**
+ * Move an exercise to another part of the workout (warm-up / workout / stretch / cardio).
+ * Trainers can do this for their own and shared exercises, admins for any (server checks).
+ * The exercise is embedded in plans, logs and workouts, so everything is refreshed.
+ */
+export function useSetExerciseCategory() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ exerciseId, category }: { exerciseId: string; category: Category }) => {
+      const { error } = await supabase.rpc('set_exercise_category', {
+        p_exercise: exerciseId,
+        p_category: category,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries(),
+  });
+}
+
 export function useArchiveExercise() {
   const qc = useQueryClient();
   return useMutation({
@@ -387,6 +407,7 @@ export function useWorkoutLogs(clientId: string | undefined) {
               reps: null,
               weight_kg: null,
               duration_min: null,
+              hold_seconds: null,
               created_at: i.createdAt,
               ...i.row,
               exercises: i.exercise,
@@ -448,7 +469,7 @@ export function useLogSet(clientId: string | undefined) {
   });
 }
 
-/** Change a logged set (reps, kg, minutes). Only sets this person logged (RLS). */
+/** Change a logged set (reps, kg, hold, minutes). Only sets this person logged (RLS). */
 export function useUpdateLog(clientId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
@@ -459,7 +480,7 @@ export function useUpdateLog(clientId: string | undefined) {
       id: string;
       fields: Pick<
         TablesUpdate<'workout_logs'>,
-        'reps' | 'weight_kg' | 'duration_min' | 'machine_kcal'
+        'reps' | 'weight_kg' | 'duration_min' | 'hold_seconds' | 'machine_kcal'
       >;
     }) => {
       const { data, error } = await supabase

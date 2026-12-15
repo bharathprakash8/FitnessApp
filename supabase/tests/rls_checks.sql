@@ -1511,6 +1511,54 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
+-- Exercise type and holds (15 Dec 2026): trainers change the type of their own and shared
+-- exercises (not another trainer's); clients can't; sets can carry hold seconds.
+-- ---------------------------------------------------------------------------
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-0000000000f1","role":"authenticated"}', true);
+do $$
+begin
+  perform public.set_exercise_category('00000000-0000-4000-b000-0000000000e1', 'cardio');
+  perform public.set_exercise_category(
+    (select id from public.exercises where name = 'Push-up' and trainer_id is null), 'stretch');
+  if (select category from public.exercises where id = '00000000-0000-4000-b000-0000000000e1') <> 'cardio' then
+    raise exception 'FAIL: trainer cannot change own exercise type';
+  end if;
+  begin
+    perform public.set_exercise_category('00000000-0000-4000-b000-0000000000e2', 'cardio');
+    raise exception 'FAIL: trainer changed another trainer''s exercise type';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.set_exercise_category('00000000-0000-4000-b000-0000000000e1', 'yoga');
+    raise exception 'FAIL: unknown exercise type accepted';
+  exception when invalid_parameter_value then null;
+  end;
+end $$;
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-0000000000c1","role":"authenticated"}', true);
+do $$
+begin
+  begin
+    perform public.set_exercise_category(
+      (select id from public.exercises where name = 'Push-up' and trainer_id is null), 'cardio');
+    raise exception 'FAIL: client changed an exercise type';
+  exception when insufficient_privilege then null;
+  end;
+  insert into public.workout_logs (client_id, exercise_id, set_number, reps, hold_seconds)
+  values ('00000000-0000-4000-a000-0000000000c1',
+          (select id from public.exercises where name = 'Push-up' and trainer_id is null), 40, 10, 30);
+  begin
+    insert into public.workout_logs (client_id, exercise_id, set_number, hold_seconds)
+    values ('00000000-0000-4000-a000-0000000000c1',
+            (select id from public.exercises where name = 'Push-up' and trainer_id is null), 41, 0);
+    raise exception 'FAIL: a 0-second hold was accepted';
+  exception when check_violation then null;
+  end;
+end $$;
+
+-- ---------------------------------------------------------------------------
 -- Anonymous (not signed in)
 -- ---------------------------------------------------------------------------
 reset role;

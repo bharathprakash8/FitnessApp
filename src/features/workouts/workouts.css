@@ -116,6 +116,24 @@
   height: 56px;
 }
 
+/* kg + reps + hold: the boxes share the line and the button goes underneath. */
+.workout-log-row--wrap {
+  flex-wrap: wrap;
+}
+
+.workout-log-row--wrap ion-button {
+  flex: 1 1 100%;
+}
+
+/* Warm-up / Workout / Stretch / Cardio – trainers tap it to move the exercise. */
+.workout-type-chip {
+  align-self: flex-start;
+  width: fit-content;
+  margin: 6px 0 0;
+  --border-radius: 999px;
+  text-transform: none;
+}
+
 .workout-done {
   color: var(--ion-color-success);
   font-weight: 600;
@@ -259,4 +277,16 @@
 
 .workout-history-head ion-button {
   margin: 0;
+}
+
+/* Up to four ways to count a set on a 375 px phone: let "Reps + hold" wrap, not cut off. */
+.workout-count-by ion-segment-button {
+  min-width: 0;
+  --padding-start: 4px;
+  --padding-end: 4px;
+}
+
+.workout-count-by ion-label {
+  white-space: normal;
+  line-height: 1.15;
 }

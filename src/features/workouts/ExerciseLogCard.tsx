@@ -10,18 +10,24 @@ import {
   IonLabel,
   IonSegment,
   IonSegmentButton,
+  useIonActionSheet,
   useIonAlert,
   useIonToast,
 } from '@ionic/react';
-import { checkmarkCircle, closeCircleOutline, createOutline } from 'ionicons/icons';
+import { caretDown, checkmarkCircle, closeCircleOutline, createOutline } from 'ionicons/icons';
 import { useState } from 'react';
 
 import { formatDate } from '../../lib/dates';
 import { useAuth } from '../auth/useAuth';
-import { useDeleteLog, useLogSet, useUpdateLog } from './api';
+import { useDeleteLog, useLogSet, useSetExerciseCategory, useUpdateLog } from './api';
 import {
+  CATEGORIES,
+  CATEGORY_LABELS,
+  categoryOf,
   formatSet,
   prescription,
+  setKindOf,
+  type SetKind,
   type ExerciseSlot,
   type LogTarget,
   type LogType,
@@ -29,6 +35,13 @@ import {
 } from './model';
 import './workouts.css';
 import { useT } from '../../i18n/i18n';
+
+const KIND_LABELS: Record<SetKind, string> = {
+  minutes: 'Minutes',
+  reps: 'Reps',
+  hold: 'Hold',
+  reps_hold: 'Reps + hold',
+};
 
 /**
  * One exercise in a workout: what to do, last time's numbers as a guide, today's sets and a
@@ -73,7 +86,49 @@ export function ExerciseLogCard({
     'offline' in l || (l.logged_by ?? l.client_id) === profile?.id;
   const [toast] = useIonToast();
   const [showCues, setShowCues] = useState(false);
+  const [sheet] = useIonActionSheet();
+  const setCategory = useSetExerciseCategory();
   const type = pe.exercises.log_type as LogType;
+  const category = categoryOf(pe.exercises);
+  // Trainers can move their own and shared exercises to another part; admins any exercise.
+  const canChangeType =
+    profile?.role === 'admin' ||
+    (profile?.role === 'trainer' &&
+      (pe.exercises.trainer_id == null || pe.exercises.trainer_id === profile.id));
+
+  function chooseType() {
+    void sheet({
+      header: t('What kind of exercise is {name}?', { name: pe.exercises.name }),
+      subHeader: t('Changes it everywhere this exercise is used.'),
+      buttons: [
+        ...CATEGORIES.map((c) => ({
+          text: `${t(CATEGORY_LABELS[c])}${c === category ? ' ✓' : ''}`,
+          handler: () => {
+            if (c === category) return;
+            setCategory.mutate(
+              { exerciseId: pe.exercise_id, category: c },
+              {
+                onSuccess: () =>
+                  void toast({
+                    message: t('Moved to {part}', { part: t(CATEGORY_LABELS[c]) }),
+                    duration: 1500,
+                    position: 'top',
+                  }),
+                onError: () =>
+                  void toast({
+                    message: t("Couldn't change the type – check your internet and try again."),
+                    duration: 3000,
+                    color: 'danger',
+                    position: 'top',
+                  }),
+              },
+            );
+          },
+        })),
+        { text: t('Cancel'), role: 'cancel' },
+      ],
+    });
+  }
 
   const todaySets = logs
     .filter((l) => l.performed_on === today && mine(l))
@@ -92,20 +147,26 @@ export function ExerciseLogCard({
   const [kg, setKg] = useState('');
   const [reps, setReps] = useState('');
   const [mins, setMins] = useState('');
+  const [hold, setHold] = useState('');
   const [machineKcal, setMachineKcal] = useState('');
-  // Timed exercises can be counted in minutes or in reps (e.g. 20 jumping jacks).
-  const [countBy, setCountBy] = useState<'minutes' | 'reps'>(() =>
-    type === 'timed' && guide && guide.duration_min == null && guide.reps != null
-      ? 'reps'
-      : 'minutes',
-  );
-  const timedMinutes = type === 'timed' && countBy === 'minutes';
-  const withReps = type !== 'timed' || countBy === 'reps';
+  // Each set can be counted its own way: reps, a hold (seconds), reps + hold, or minutes
+  // (timed exercises only). Starts like the last set.
+  const kinds: SetKind[] =
+    type === 'timed' ? ['minutes', 'reps', 'hold', 'reps_hold'] : ['reps', 'hold', 'reps_hold'];
+  const [kind, setKind] = useState<SetKind>(() => {
+    const k = guide ? setKindOf(guide, type) : type === 'timed' ? 'minutes' : 'reps';
+    return kinds.includes(k) ? k : kinds[0]!;
+  });
+  const timedMinutes = kind === 'minutes';
+  const withReps = kind === 'reps' || kind === 'reps_hold';
+  const withHold = kind === 'hold' || kind === 'reps_hold';
+  const withKg = type === 'weights' && !timedMinutes;
   // A set being changed (its values are in the boxes above).
   const [editing, setEditing] = useState<LogWithExercise | null>(null);
   const kgValue = editing ? kg : kg || (guide?.weight_kg?.toString() ?? '');
   const repsValue = editing ? reps : reps || (guide?.reps?.toString() ?? '');
   const minsValue = editing ? mins : mins || (guide?.duration_min?.toString() ?? '');
+  const holdValue = editing ? hold : hold || (guide?.hold_seconds?.toString() ?? '');
 
   const n = (v: string) => (v.trim() === '' ? NaN : Number(v.replace(',', '.')));
 
@@ -113,11 +174,13 @@ export function ExerciseLogCard({
     reps: number | null;
     weight_kg: number | null;
     duration_min: number | null;
+    hold_seconds: number | null;
     machine_kcal: number | null;
   }) {
     return (
       (withReps && !(r.reps! >= 0 && r.reps! <= 500)) ||
-      (type === 'weights' && !(r.weight_kg! >= 0 && r.weight_kg! <= 1000)) ||
+      (withHold && !(r.hold_seconds! >= 1 && r.hold_seconds! <= 3600)) ||
+      (withKg && !(r.weight_kg! >= 0 && r.weight_kg! <= 1000)) ||
       (timedMinutes && !(r.duration_min! > 0 && r.duration_min! <= 600)) ||
       (r.machine_kcal !== null && !(r.machine_kcal >= 0 && r.machine_kcal <= 3000))
     );
@@ -127,9 +190,17 @@ export function ExerciseLogCard({
     void toast({
       message: timedMinutes
         ? t('Enter the minutes (and machine kcal 0–3,000 if you add it)')
-        : type === 'weights'
-          ? t('Enter the reps and kg')
-          : t('Enter the reps'),
+        : kind === 'hold'
+          ? withKg
+            ? t('Enter the kg and the seconds held (1–3,600)')
+            : t('Enter the seconds held (1–3,600)')
+          : kind === 'reps_hold'
+            ? withKg
+              ? t('Enter the kg, reps and seconds held')
+              : t('Enter the reps and seconds held')
+            : withKg
+              ? t('Enter the reps and kg')
+              : t('Enter the reps'),
       duration: 2000,
       color: 'warning',
       position: 'top',
@@ -140,15 +211,18 @@ export function ExerciseLogCard({
     setKg('');
     setReps('');
     setMins('');
+    setHold('');
     setMachineKcal('');
   }
 
   function startEdit(s: LogWithExercise) {
     setEditing(s);
-    if (type === 'timed') setCountBy(s.duration_min == null && s.reps != null ? 'reps' : 'minutes');
+    const k = setKindOf(s, type);
+    setKind(kinds.includes(k) ? k : kinds[0]!);
     setKg(s.weight_kg?.toString() ?? '');
     setReps(s.reps?.toString() ?? '');
     setMins(s.duration_min?.toString() ?? '');
+    setHold(s.hold_seconds?.toString() ?? '');
     setMachineKcal(s.machine_kcal?.toString() ?? '');
   }
 
@@ -162,8 +236,9 @@ export function ExerciseLogCard({
     const kcal = timedMinutes && machineKcal.trim() !== '' ? Math.round(n(machineKcal)) : null;
     const fields = {
       reps: withReps ? Math.round(n(repsValue)) : null,
-      weight_kg: type === 'weights' ? n(kgValue) : null,
+      weight_kg: withKg ? n(kgValue) : null,
       duration_min: timedMinutes ? n(minsValue) : null,
+      hold_seconds: withHold ? Math.round(n(holdValue)) : null,
       machine_kcal: kcal,
     };
     if (badValues(fields)) return warnBad();
@@ -219,8 +294,9 @@ export function ExerciseLogCard({
       exercise_id: pe.exercise_id,
       set_number: nextSetNumber,
       reps: withReps ? Math.round(n(repsValue)) : null,
-      weight_kg: type === 'weights' ? n(kgValue) : null,
+      weight_kg: withKg ? n(kgValue) : null,
       duration_min: timedMinutes ? n(minsValue) : null,
+      hold_seconds: withHold ? Math.round(n(holdValue)) : null,
     };
     if (badValues(row)) return warnBad();
     try {
@@ -252,6 +328,19 @@ export function ExerciseLogCard({
           {done && <IonIcon icon={checkmarkCircle} color="success" aria-label={t('Done')} />}
         </IonCardTitle>
         <IonCardSubtitle>{prescription(pe)}</IonCardSubtitle>
+        {canChangeType && (
+          <IonButton
+            className="workout-type-chip"
+            size="small"
+            fill="outline"
+            disabled={setCategory.isPending}
+            aria-label={t('Exercise type: {part}. Change', { part: t(CATEGORY_LABELS[category]) })}
+            onClick={chooseType}
+          >
+            {t(CATEGORY_LABELS[category])}
+            <IonIcon slot="end" icon={caretDown} />
+          </IonButton>
+        )}
       </IonCardHeader>
       <IonCardContent>
         {pe.notes && <p style={{ marginTop: 0 }}>{pe.notes}</p>}
@@ -283,25 +372,24 @@ export function ExerciseLogCard({
           </p>
         )}
 
-        {type === 'timed' && (
-          <IonSegment
-            className="workout-count-by"
-            value={countBy}
-            onIonChange={(e) => setCountBy(e.detail.value as 'minutes' | 'reps')}
-          >
-            <IonSegmentButton value="minutes">
-              <IonLabel>{t('Minutes')}</IonLabel>
+        <IonSegment
+          className="workout-count-by"
+          value={kind}
+          onIonChange={(e) => setKind(e.detail.value as SetKind)}
+        >
+          {kinds.map((k) => (
+            <IonSegmentButton key={k} value={k}>
+              <IonLabel>{t(KIND_LABELS[k])}</IonLabel>
             </IonSegmentButton>
-            <IonSegmentButton value="reps">
-              <IonLabel>{t('Reps')}</IonLabel>
-            </IonSegmentButton>
-          </IonSegment>
-        )}
+          ))}
+        </IonSegment>
         {editing && (
           <p className="workout-editing">{t('Changing set {n}', { n: editing.set_number })}</p>
         )}
-        <div className="workout-log-row">
-          {type === 'weights' && (
+        <div
+          className={`workout-log-row${[withKg, withReps, withHold].filter(Boolean).length > 2 ? ' workout-log-row--wrap' : ''}`}
+        >
+          {withKg && (
             <IonInput
               fill="outline"
               label={t('kg')}
@@ -312,7 +400,7 @@ export function ExerciseLogCard({
               onIonInput={(e) => setKg(String(e.detail.value ?? ''))}
             />
           )}
-          {withReps ? (
+          {withReps && (
             <IonInput
               fill="outline"
               label={t('Reps')}
@@ -322,7 +410,19 @@ export function ExerciseLogCard({
               value={repsValue}
               onIonInput={(e) => setReps(String(e.detail.value ?? ''))}
             />
-          ) : (
+          )}
+          {withHold && (
+            <IonInput
+              fill="outline"
+              label={t('Hold (sec)')}
+              labelPlacement="stacked"
+              type="number"
+              inputmode="numeric"
+              value={holdValue}
+              onIonInput={(e) => setHold(String(e.detail.value ?? ''))}
+            />
+          )}
+          {timedMinutes && (
             <IonInput
               fill="outline"
               label={t('Minutes')}
