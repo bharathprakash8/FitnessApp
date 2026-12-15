@@ -1895,6 +1895,7 @@ export type Database = {
           created_at: string
           duration_min: number | null
           exercise_id: string
+          hold_seconds: number | null
           id: string
           logged_by: string | null
           machine_kcal: number | null
@@ -1912,6 +1913,7 @@ export type Database = {
           created_at?: string
           duration_min?: number | null
           exercise_id: string
+          hold_seconds?: number | null
           id?: string
           logged_by?: string | null
           machine_kcal?: number | null
@@ -1929,6 +1931,7 @@ export type Database = {
           created_at?: string
           duration_min?: number | null
           exercise_id?: string
+          hold_seconds?: number | null
           id?: string
           logged_by?: string | null
           machine_kcal?: number | null
@@ -2179,6 +2182,10 @@ export type Database = {
       seed_coach_plans: { Args: { coach: string }; Returns: number }
       self_workout_owner: { Args: { w: string }; Returns: string }
       session_owner: { Args: { s: string }; Returns: string }
+      set_exercise_category: {
+        Args: { exercise: string; new_category: string }
+        Returns: undefined
+      }
       set_foods_to_avoid: {
         Args: { foods: string; person: string }
         Returns: undefined

@@ -83,17 +83,55 @@ export function formatRest(seconds: number): string {
 
 const trim = (n: number) => Number(n.toFixed(2)).toString();
 
-/** "40 kg × 8", "12 reps", "1.5 min" */
-export function formatSet(
-  log: Pick<WorkoutLog, 'reps' | 'weight_kg' | 'duration_min'> & { machine_kcal?: number | null },
-  type: string,
-) {
-  // A timed exercise can also be logged as reps (no minutes).
-  if (type === 'timed' && log.duration_min == null && log.reps != null) return `${log.reps} reps`;
-  if (type === 'timed')
+/**
+ * What a set records. Any exercise can be logged as reps, a hold (seconds held in position) or
+ * reps with a hold on each rep; timed exercises also as minutes. Sets of one exercise can differ.
+ */
+export type SetKind = 'minutes' | 'reps' | 'hold' | 'reps_hold';
+
+/** The kinds offered for an exercise type, in the order shown. */
+export const setKindsFor = (type: string): SetKind[] =>
+  type === 'timed' ? ['minutes', 'reps', 'hold', 'reps_hold'] : ['reps', 'hold', 'reps_hold'];
+
+type SetFields = Pick<WorkoutLog, 'reps' | 'weight_kg' | 'duration_min'> & {
+  machine_kcal?: number | null;
+  hold_seconds?: number | null;
+};
+
+/** The kind of a logged set, worked out from what it holds. */
+export function setKindOf(log: SetFields, type: string): SetKind {
+  if (log.duration_min != null) return 'minutes';
+  if (log.hold_seconds != null) return log.reps != null ? 'reps_hold' : 'hold';
+  if (log.reps != null) return 'reps';
+  return type === 'timed' ? 'minutes' : 'reps';
+}
+
+/** "45 s", "2 min", "1 min 30 s" */
+export function formatHold(seconds: number): string {
+  if (seconds < 60) return `${seconds} s`;
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return s ? `${m} min ${s} s` : `${m} min`;
+}
+
+/** "40 kg × 8", "12 reps", "1.5 min", "Hold 30 s", "10 reps · 5 s hold each" */
+export function formatSet(log: SetFields, type: string) {
+  const kind = setKindOf(log, type);
+  const kg = type === 'weights' && log.weight_kg != null ? `${trim(log.weight_kg)} kg` : null;
+  if (kind === 'minutes')
     return `${trim(log.duration_min ?? 0)} min${log.machine_kcal != null ? ` (${log.machine_kcal} kcal)` : ''}`;
-  if (type === 'bodyweight') return `${log.reps ?? 0} reps`;
-  return `${trim(log.weight_kg ?? 0)} kg × ${log.reps ?? 0}`;
+  if (kind === 'hold') return `${kg ? `${kg} · ` : ''}Hold ${formatHold(log.hold_seconds ?? 0)}`;
+  const reps = kg ? `${kg} × ${log.reps ?? 0}` : `${log.reps ?? 0} reps`;
+  return kind === 'reps_hold' ? `${reps} · ${formatHold(log.hold_seconds ?? 0)} hold each` : reps;
+}
+
+/**
+ * Seconds actually held in position: the hold itself, or the hold on each rep × reps.
+ * 0 when the set has no hold.
+ */
+export function heldSeconds(log: Pick<SetFields, 'reps' | 'hold_seconds'>): number {
+  if (log.hold_seconds == null) return 0;
+  return log.hold_seconds * (log.reps != null && log.reps > 0 ? log.reps : 1);
 }
 
 /**
@@ -298,23 +336,31 @@ export interface PersonalBest {
   date: string;
 }
 
-/** Heaviest weight (weights), most reps (bodyweight), longest time (timed). */
+/** True when `a` beats `b`, comparing number by number. */
+function isHigher(a: number[], b: number[]): boolean {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0);
+  }
+  return false;
+}
+
+/** Heaviest weight (weights), most reps (bodyweight), longest time (timed); else longest hold. */
 export function personalBests(logs: LogWithExercise[]): PersonalBest[] {
   const best = new Map<string, { log: LogWithExercise; score: number[] }>();
   for (const log of logs) {
     const type = log.exercises.log_type as LogType;
+    // Compared in order: the main number first, then the next one breaks a tie (a hold only
+    // counts when there is nothing else, e.g. hold sets of a bodyweight exercise).
+    const hold = heldSeconds(log);
     const score =
       type === 'weights'
-        ? [log.weight_kg ?? 0, log.reps ?? 0]
+        ? [Number(log.weight_kg ?? 0), log.reps ?? 0, hold]
         : type === 'bodyweight'
-          ? [log.reps ?? 0]
-          : [log.duration_min ?? 0];
-    if (score[0] === 0) continue;
+          ? [log.reps ?? 0, hold]
+          : [Number(log.duration_min ?? 0), log.reps ?? 0, hold];
+    if (score.every((v) => v === 0)) continue;
     const current = best.get(log.exercise_id);
-    const better =
-      !current ||
-      score[0]! > current.score[0]! ||
-      (score[0] === current.score[0] && (score[1] ?? 0) > (current.score[1] ?? 0));
+    const better = !current || isHigher(score, current.score);
     if (better) best.set(log.exercise_id, { log, score });
   }
   return [...best.values()]

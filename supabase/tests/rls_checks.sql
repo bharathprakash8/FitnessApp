@@ -1511,6 +1511,64 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
+-- Exercise part + hold sets (15 Dec 2026)
+--   Trainers change the part of shared and own exercises only; clients can't; holds saved.
+-- ---------------------------------------------------------------------------
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-0000000000f1","role":"authenticated"}', true);
+do $$
+declare
+  shared uuid := (select id from public.exercises where name = 'Push-up' and trainer_id is null);
+begin
+  perform public.set_exercise_category(shared, 'stretch');
+  if (select category from public.exercises where id = shared) <> 'stretch' then
+    raise exception 'FAIL: trainer cannot change the part of a shared exercise';
+  end if;
+  perform public.set_exercise_category('00000000-0000-4000-b000-0000000000e1', 'cardio');
+  if (select category from public.exercises where id = '00000000-0000-4000-b000-0000000000e1') <> 'cardio' then
+    raise exception 'FAIL: trainer cannot change the part of their own exercise';
+  end if;
+  begin
+    perform public.set_exercise_category('00000000-0000-4000-b000-0000000000e2', 'cardio');
+    raise exception 'FAIL: trainer changed the part of another trainer''s exercise';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.set_exercise_category(shared, 'yoga');
+    raise exception 'FAIL: unknown part accepted';
+  exception when invalid_parameter_value then null;
+  end;
+end $$;
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-0000000000c1","role":"authenticated"}', true);
+do $$
+declare
+  shared uuid := (select id from public.exercises where name = 'Push-up' and trainer_id is null);
+begin
+  begin
+    perform public.set_exercise_category(shared, 'workout');
+    raise exception 'FAIL: client changed the part of an exercise';
+  exception when insufficient_privilege then null;
+  end;
+  -- Reps only, a hold only, and reps with a hold on each rep, on the same exercise.
+  insert into public.workout_logs (client_id, exercise_id, set_number, reps, hold_seconds) values
+    ('00000000-0000-4000-a000-0000000000c1', shared, 11, 10, null),
+    ('00000000-0000-4000-a000-0000000000c1', shared, 12, null, 30),
+    ('00000000-0000-4000-a000-0000000000c1', shared, 13, 8, 3);
+  if (select count(*) from public.workout_logs
+      where client_id = '00000000-0000-4000-a000-0000000000c1' and set_number between 11 and 13) <> 3 then
+    raise exception 'FAIL: client cannot save mixed reps / hold sets';
+  end if;
+  begin
+    insert into public.workout_logs (client_id, exercise_id, set_number, hold_seconds)
+    values ('00000000-0000-4000-a000-0000000000c1', shared, 14, 0);
+    raise exception 'FAIL: a 0-second hold was accepted';
+  exception when check_violation then null;
+  end;
+end $$;
+
+-- ---------------------------------------------------------------------------
 -- Anonymous (not signed in)
 -- ---------------------------------------------------------------------------
 reset role;

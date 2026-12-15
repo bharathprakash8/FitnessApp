@@ -213,6 +213,26 @@
   margin: 4px 0 2px;
 }
 
+/* Up to four kinds (Minutes, Reps, Hold, Reps + hold) must fit at 375 px without clipping. */
+.workout-count-by ion-segment-button {
+  min-width: 0;
+  flex: 1 1 0;
+  --padding-start: 2px;
+  --padding-end: 2px;
+}
+
+.workout-count-by ion-label {
+  white-space: normal;
+  font-size: 0.8rem;
+  line-height: 1.15;
+}
+
+/* Trainer: which part of the workout this exercise is in. */
+.workout-part-select {
+  margin: -6px 0 6px;
+  font-size: 0.9rem;
+}
+
 .workout-editing {
   margin: 8px 0 0;
   font-size: 0.85rem;

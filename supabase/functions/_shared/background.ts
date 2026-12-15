@@ -66,7 +66,7 @@ export async function clientBackground(db: SupabaseClient, p: CoachPerson, today
       .lte('eaten_on', today),
     db
       .from('workout_logs')
-      .select('performed_on, reps, weight_kg, duration_min, exercises(name)')
+      .select('performed_on, reps, weight_kg, duration_min, hold_seconds, exercises(name)')
       .eq('client_id', p.id)
       .gte('performed_on', addDays(today, -89))
       .order('performed_on'),
@@ -173,8 +173,16 @@ export async function clientBackground(db: SupabaseClient, p: CoachPerson, today
     if (l.performed_on >= d30) exerciseCount.set(n, (exerciseCount.get(n) ?? 0) + 1);
     const kg = Number(l.weight_kg ?? 0);
     const min = Number(l.duration_min ?? 0);
-    const text = kg ? `${kg} kg × ${l.reps ?? '?'}` : min ? `${min} min` : `${l.reps ?? '?'} reps`;
-    const value = kg * 1000 + min + Number(l.reps ?? 0);
+    const hold = l.hold_seconds;
+    const text = kg
+      ? `${kg} kg × ${l.reps ?? '?'}`
+      : min
+        ? `${min} min`
+        : hold != null && l.reps == null
+          ? `held ${hold} s`
+          : `${l.reps ?? '?'} reps${hold != null ? `, ${hold} s hold each` : ''}`;
+    const value =
+      kg * 1000 + min + Number(l.reps ?? 0) + (l.reps == null ? Number(hold ?? 0) / 100 : 0);
     const e = progress.get(n);
     progress.set(n, {
       best: !e || value >= e.bestValue ? text : e.best,

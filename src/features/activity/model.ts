@@ -1,6 +1,6 @@
 import type { Tables } from '../../lib/database.types';
 import type { Profile } from '../auth/roles';
-import type { LogWithExercise } from '../workouts/model';
+import { heldSeconds, type LogWithExercise } from '../workouts/model';
 
 export type ActivityDay = Tables<'activity_daily'>;
 
@@ -33,11 +33,16 @@ function metFor(log: LogWithExercise): number {
 const MINUTES_PER_SET = 2.5; // work + rest
 
 /**
- * Minutes one logged set took: a timed set's own minutes; a set counted in reps (also a timed
- * exercise logged as reps) about MINUTES_PER_SET.
+ * Minutes one logged set took: a timed set's own minutes; a set counted in reps or held (also
+ * a timed exercise logged that way) about MINUTES_PER_SET – longer for long holds (time held
+ * plus about a minute to get in position and rest).
  */
-export function setMinutes(l: Pick<LogWithExercise, 'duration_min'>): number {
-  return l.duration_min != null ? Number(l.duration_min) : MINUTES_PER_SET;
+export function setMinutes(
+  l: Pick<LogWithExercise, 'duration_min' | 'reps'> & { hold_seconds?: number | null },
+): number {
+  if (l.duration_min != null) return Number(l.duration_min);
+  const held = heldSeconds(l);
+  return held > 0 ? Math.max(MINUTES_PER_SET, held / 60 + 1) : MINUTES_PER_SET;
 }
 
 /** Calories for one logged set: the machine's number if given, else MET × kg × hours. */
@@ -70,7 +75,7 @@ function hoursOf(l: LogWithExercise, timeZone: string): number[] | null {
   if (!l.performed_at) return null;
   const end = new Date(l.performed_at);
   if (localDay(end, timeZone) !== l.performed_on) return null; // older logs: time unknown
-  const minutes = l.duration_min != null ? Number(l.duration_min) : 0;
+  const minutes = l.duration_min != null ? Number(l.duration_min) : heldSeconds(l) / 60;
   const first = localHour(new Date(end.getTime() - minutes * 60000), timeZone);
   const last = localHour(end, timeZone);
   const hours: number[] = [];

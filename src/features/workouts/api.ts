@@ -13,6 +13,7 @@ import {
 import { supabase } from '../../lib/supabase';
 import {
   sortPlan,
+  type Category,
   type Exercise,
   type LogWithExercise,
   type PlanAssignment,
@@ -71,6 +72,25 @@ export function useSaveExercise() {
       return data;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: exercisesKey }),
+  });
+}
+
+/**
+ * Move an exercise to another part (warm-up, workout, stretch, cardio). Trainers can do this
+ * for shared and their own exercises (only the part changes – `set_exercise_category`).
+ */
+export function useSetExerciseCategory() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ exerciseId, category }: { exerciseId: string; category: Category }) => {
+      const { error } = await supabase.rpc('set_exercise_category', {
+        exercise: exerciseId,
+        new_category: category,
+      });
+      if (error) throw error;
+    },
+    // The part is read with the exercise in plans, workouts and logs – refresh them all.
+    onSuccess: () => qc.invalidateQueries(),
   });
 }
 
@@ -387,6 +407,7 @@ export function useWorkoutLogs(clientId: string | undefined) {
               reps: null,
               weight_kg: null,
               duration_min: null,
+              hold_seconds: null,
               created_at: i.createdAt,
               ...i.row,
               exercises: i.exercise,
@@ -448,7 +469,7 @@ export function useLogSet(clientId: string | undefined) {
   });
 }
 
-/** Change a logged set (reps, kg, minutes). Only sets this person logged (RLS). */
+/** Change a logged set (reps, kg, minutes, hold). Only sets this person logged (RLS). */
 export function useUpdateLog(clientId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
@@ -459,7 +480,7 @@ export function useUpdateLog(clientId: string | undefined) {
       id: string;
       fields: Pick<
         TablesUpdate<'workout_logs'>,
-        'reps' | 'weight_kg' | 'duration_min' | 'machine_kcal'
+        'reps' | 'weight_kg' | 'duration_min' | 'machine_kcal' | 'hold_seconds'
       >;
     }) => {
       const { data, error } = await supabase

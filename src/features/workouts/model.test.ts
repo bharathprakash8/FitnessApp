@@ -4,10 +4,13 @@ import {
   byCategory,
   formatRest,
   formatSet,
+  heldSeconds,
   groupByDate,
   nextDay,
   personalBests,
   prescription,
+  setKindOf,
+  setKindsFor,
   todaysWorkout,
   weekStart,
   weekView,
@@ -147,6 +150,33 @@ describe('formatting', () => {
     ).toBe('20 min (180 kcal)');
   });
 
+  test('sets can be reps, a hold, or reps with a hold on each rep', () => {
+    const set = (o: { reps?: number; hold?: number; kg?: number; min?: number }) => ({
+      reps: o.reps ?? null,
+      weight_kg: o.kg ?? null,
+      duration_min: o.min ?? null,
+      hold_seconds: o.hold ?? null,
+    });
+    expect(formatSet(set({ hold: 45 }), 'bodyweight')).toBe('Hold 45 s');
+    expect(formatSet(set({ hold: 90 }), 'timed')).toBe('Hold 1 min 30 s');
+    expect(formatSet(set({ reps: 10, hold: 5 }), 'bodyweight')).toBe('10 reps · 5 s hold each');
+    expect(formatSet(set({ reps: 8, hold: 3, kg: 20 }), 'weights')).toBe(
+      '20 kg × 8 · 3 s hold each',
+    );
+    expect(formatSet(set({ hold: 30, kg: 16 }), 'weights')).toBe('16 kg · Hold 30 s');
+    expect(setKindOf(set({ hold: 30 }), 'bodyweight')).toBe('hold');
+    expect(setKindOf(set({ reps: 6, hold: 2 }), 'timed')).toBe('reps_hold');
+    expect(setKindOf(set({ reps: 6 }), 'timed')).toBe('reps');
+    expect(setKindOf(set({ min: 2 }), 'timed')).toBe('minutes');
+    expect(setKindOf(set({}), 'timed')).toBe('minutes');
+    expect(setKindOf(set({}), 'weights')).toBe('reps');
+    expect(heldSeconds(set({ reps: 10, hold: 5 }))).toBe(50);
+    expect(heldSeconds(set({ hold: 40 }))).toBe(40);
+    expect(heldSeconds(set({ reps: 10 }))).toBe(0);
+    expect(setKindsFor('timed')).toEqual(['minutes', 'reps', 'hold', 'reps_hold']);
+    expect(setKindsFor('bodyweight')).toEqual(['reps', 'hold', 'reps_hold']);
+  });
+
   test('parts in order: warm-up, workout, stretch, cardio; empty parts left out', () => {
     const items = [{ c: 'stretch' }, { c: null }, { c: 'warm_up' }, { c: 'weird' }];
     const groups = byCategory(items, (i) => ({ category: i.c }));
@@ -166,6 +196,7 @@ const wlog = (o: Partial<LogWithExercise> & { ex: string; type: string; cat?: st
     reps: o.reps ?? null,
     weight_kg: o.weight_kg ?? null,
     duration_min: o.duration_min ?? null,
+    hold_seconds: o.hold_seconds ?? null,
     source: o.source ?? 'plan',
     logged_by: o.logged_by ?? null,
     exercises: { name: o.ex, log_type: o.type, category: o.cat ?? 'workout' },
@@ -183,6 +214,20 @@ describe('history', () => {
     expect(bests.map((b) => `${b.name}: ${b.text} ${b.date}`)).toEqual([
       `Bench: 50 kg × 6 ${MON}`,
       `Plank: 2 min ${WED}`,
+    ]);
+  });
+
+  test('personal bests: holds count when an exercise has only hold sets; reps beat holds', () => {
+    const bests = personalBests([
+      wlog({ ex: 'Wall sit', type: 'bodyweight', hold_seconds: 45 }),
+      wlog({ ex: 'Wall sit', type: 'bodyweight', hold_seconds: 60, performed_on: MON }),
+      wlog({ ex: 'Glute bridge', type: 'bodyweight', hold_seconds: 90 }),
+      wlog({ ex: 'Glute bridge', type: 'bodyweight', reps: 12, performed_on: MON }),
+      wlog({ ex: 'Glute bridge', type: 'bodyweight', reps: 12, hold_seconds: 3 }),
+    ]);
+    expect(bests.map((b) => `${b.name}: ${b.text} ${b.date}`)).toEqual([
+      `Glute bridge: 12 reps · 3 s hold each ${WED}`,
+      `Wall sit: Hold 1 min ${MON}`,
     ]);
   });
 
