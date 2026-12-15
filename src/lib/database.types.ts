@@ -1891,10 +1891,12 @@ export type Database = {
       }
       workout_logs: {
         Row: {
+          category: string | null
           client_id: string
           created_at: string
           duration_min: number | null
           exercise_id: string
+          hold_sec: number | null
           id: string
           logged_by: string | null
           machine_kcal: number | null
@@ -1908,10 +1910,12 @@ export type Database = {
           weight_kg: number | null
         }
         Insert: {
+          category?: string | null
           client_id: string
           created_at?: string
           duration_min?: number | null
           exercise_id: string
+          hold_sec?: number | null
           id?: string
           logged_by?: string | null
           machine_kcal?: number | null
@@ -1925,10 +1929,12 @@ export type Database = {
           weight_kg?: number | null
         }
         Update: {
+          category?: string | null
           client_id?: string
           created_at?: string
           duration_min?: number | null
           exercise_id?: string
+          hold_sec?: number | null
           id?: string
           logged_by?: string | null
           machine_kcal?: number | null

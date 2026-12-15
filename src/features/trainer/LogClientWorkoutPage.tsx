@@ -29,11 +29,17 @@ import { RefreshButton, SyncStatusBar } from '../../components/RefreshButton';
 import { formatDate } from '../../lib/dates';
 import { useAuth } from '../auth/useAuth';
 import { useProfileById } from '../profile/api';
-import { useActivePlan, useExercises, useWorkoutLogs } from '../workouts/api';
+import { useActivePlan, useExercises, useSetCategory, useWorkoutLogs } from '../workouts/api';
 import { CategorySections } from '../workouts/CategorySections';
 import { ExerciseLogCard } from '../workouts/ExerciseLogCard';
 import { ExercisePicker } from '../workouts/ExercisePicker';
-import type { Exercise, ExerciseSlot, LogWithExercise } from '../workouts/model';
+import {
+  lastChosenCategory,
+  type Category,
+  type Exercise,
+  type ExerciseSlot,
+  type LogWithExercise,
+} from '../workouts/model';
 import { cachedClient } from './api';
 import './trainer.css';
 import { useT } from '../../i18n/i18n';
@@ -107,6 +113,12 @@ export function LogClientWorkoutPage() {
   const dayId = dayInput ?? (on && logs.data ? planDayFor(on, logs.data, me?.id) : undefined);
   const [picking, setPicking] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
+  // Types the trainer changed on this page; otherwise the type he chose last time for that
+  // exercise, else the exercise's own.
+  const [chosen, setChosen] = useState<Record<string, Category>>({});
+  const setCategory = useSetCategory(id);
+  const categoryFor = (ex: Exercise): Category =>
+    chosen[ex.id] ?? lastChosenCategory(logs.data ?? [], ex, me?.id);
 
   const tz = client.data?.timezone ?? 'Asia/Kolkata';
   const startedAt = new Date(when);
@@ -237,7 +249,7 @@ export function LogClientWorkoutPage() {
                 )}
                 <CategorySections
                   items={slots}
-                  exerciseOf={(slot) => slot.exercises}
+                  exerciseOf={(slot) => ({ category: categoryFor(slot.exercises) })}
                   render={(slot) => (
                     <ExerciseLogCard
                       key={`${day}:${slot.id}`}
@@ -250,6 +262,18 @@ export function LogClientWorkoutPage() {
                       startedAt={startedAt}
                       logs={(logs.data ?? []).filter((l) => l.exercise_id === slot.exercise_id)}
                       onLogged={() => undefined}
+                      category={categoryFor(slot.exercises)}
+                      onCategoryChange={(category, setIds) => {
+                        setChosen((c) => ({ ...c, [slot.exercise_id]: category }));
+                        // Sets already logged for this exercise on this day move with it.
+                        if (setIds.length > 0) {
+                          setCategory.mutate({
+                            ids: setIds,
+                            category:
+                              category === (slot.exercises.category ?? 'workout') ? null : category,
+                          });
+                        }
+                      }}
                     />
                   )}
                 />

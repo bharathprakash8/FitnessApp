@@ -459,7 +459,7 @@ export function useUpdateLog(clientId: string | undefined) {
       id: string;
       fields: Pick<
         TablesUpdate<'workout_logs'>,
-        'reps' | 'weight_kg' | 'duration_min' | 'machine_kcal'
+        'reps' | 'weight_kg' | 'duration_min' | 'machine_kcal' | 'hold_sec'
       >;
     }) => {
       const { data, error } = await supabase
@@ -471,6 +471,16 @@ export function useUpdateLog(clientId: string | undefined) {
       if (!data?.length) throw new Error('Not allowed to change this set');
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: logsKey(clientId) }),
+  });
+}
+
+/** Move logged sets to another type (Warm-up / Workout / Stretch / Cardio); null = the exercise's own. */
+export function useSetCategory(clientId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ ids, category }: { ids: string[]; category: string | null }) =>
+      check(await supabase.from('workout_logs').update({ category }).in('id', ids)),
+    onSettled: () => qc.invalidateQueries({ queryKey: logsKey(clientId) }),
   });
 }
 

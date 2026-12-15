@@ -33,11 +33,14 @@ function metFor(log: LogWithExercise): number {
 const MINUTES_PER_SET = 2.5; // work + rest
 
 /**
- * Minutes one logged set took: a timed set's own minutes; a set counted in reps (also a timed
- * exercise logged as reps) about MINUTES_PER_SET.
+ * Minutes one logged set took: a timed set's own minutes; a set counted in reps or held
+ * (also a timed exercise logged that way) about MINUTES_PER_SET, or the hold if longer.
  */
-export function setMinutes(l: Pick<LogWithExercise, 'duration_min'>): number {
-  return l.duration_min != null ? Number(l.duration_min) : MINUTES_PER_SET;
+export function setMinutes(
+  l: Pick<LogWithExercise, 'duration_min'> & { hold_sec?: number | null },
+): number {
+  if (l.duration_min != null) return Number(l.duration_min);
+  return Math.max(MINUTES_PER_SET, (l.hold_sec ?? 0) / 60);
 }
 
 /** Calories for one logged set: the machine's number if given, else MET × kg × hours. */

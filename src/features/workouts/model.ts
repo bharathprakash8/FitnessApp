@@ -41,6 +41,58 @@ export function categoryOf(ex: { category?: string | null } | null | undefined):
     : 'workout';
 }
 
+/** A logged set's type: the one chosen while logging, else the exercise's own. */
+export function logCategory(l: {
+  category?: string | null;
+  exercises: { category?: string | null };
+}): Category {
+  return categoryOf(l.category ? l : l.exercises);
+}
+
+/**
+ * The type to log an exercise under: the type this person chose the last time they logged it
+ * (logs newest first), else the exercise's own.
+ */
+export function lastChosenCategory(
+  logs: Pick<WorkoutLog, 'exercise_id' | 'category' | 'logged_by' | 'client_id'>[],
+  exercise: { id: string; category?: string | null },
+  loggerId: string | undefined,
+): Category {
+  const mine = logs.find(
+    (l) => l.exercise_id === exercise.id && (l.logged_by ?? l.client_id) === loggerId,
+  );
+  return mine?.category ? categoryOf(mine) : categoryOf(exercise);
+}
+
+/**
+ * How one set was counted: reps, a hold (seconds in position), reps plus a hold, or minutes
+ * (timed exercises such as cardio). Sets of one exercise can each be different.
+ */
+export type SetKind = 'reps' | 'hold' | 'reps_hold' | 'minutes';
+export const SET_KIND_LABELS: Record<SetKind, string> = {
+  minutes: 'Minutes',
+  reps: 'Reps',
+  hold: 'Hold',
+  reps_hold: 'Reps + hold',
+};
+
+/** The kinds offered for an exercise type (timed exercises also have minutes). */
+export const setKindsFor = (type: string): SetKind[] =>
+  type === 'timed' ? ['minutes', 'reps', 'hold', 'reps_hold'] : ['reps', 'hold', 'reps_hold'];
+
+export function setKindOf(
+  l: Pick<WorkoutLog, 'reps' | 'duration_min'> & { hold_sec?: number | null },
+  type: string,
+): SetKind {
+  if (l.duration_min != null) return 'minutes';
+  if (l.hold_sec != null) return l.reps != null ? 'reps_hold' : 'hold';
+  if (l.reps != null || type !== 'timed') return 'reps';
+  return 'minutes';
+}
+
+/** "45 s", "1 min 30 s" */
+export const formatHold = (seconds: number) => formatRest(seconds);
+
 /**
  * Items split into Warm-up, Workout, Stretch, Cardio (in that order), keeping each part's own
  * order. Parts with nothing in them are left out.
@@ -83,11 +135,20 @@ export function formatRest(seconds: number): string {
 
 const trim = (n: number) => Number(n.toFixed(2)).toString();
 
-/** "40 kg × 8", "12 reps", "1.5 min" */
+/** "40 kg × 8", "12 reps", "1.5 min", "30 s hold", "10 reps + 20 s hold" */
 export function formatSet(
-  log: Pick<WorkoutLog, 'reps' | 'weight_kg' | 'duration_min'> & { machine_kcal?: number | null },
+  log: Pick<WorkoutLog, 'reps' | 'weight_kg' | 'duration_min'> & {
+    machine_kcal?: number | null;
+    hold_sec?: number | null;
+  },
   type: string,
 ) {
+  const hold = log.hold_sec != null ? `${formatHold(log.hold_sec)} hold` : null;
+  if (hold) {
+    const kg = type === 'weights' && log.weight_kg != null ? `${trim(log.weight_kg)} kg` : null;
+    if (log.reps != null) return `${kg ? `${kg} × ${log.reps}` : `${log.reps} reps`} + ${hold}`;
+    return kg ? `${kg} · ${hold}` : hold;
+  }
   // A timed exercise can also be logged as reps (no minutes).
   if (type === 'timed' && log.duration_min == null && log.reps != null) return `${log.reps} reps`;
   if (type === 'timed')
@@ -303,13 +364,14 @@ export function personalBests(logs: LogWithExercise[]): PersonalBest[] {
   const best = new Map<string, { log: LogWithExercise; score: number[] }>();
   for (const log of logs) {
     const type = log.exercises.log_type as LogType;
+    // Second number breaks ties (reps for weights, hold seconds otherwise).
     const score =
       type === 'weights'
         ? [log.weight_kg ?? 0, log.reps ?? 0]
         : type === 'bodyweight'
-          ? [log.reps ?? 0]
-          : [log.duration_min ?? 0];
-    if (score[0] === 0) continue;
+          ? [log.reps ?? 0, log.hold_sec ?? 0]
+          : [log.duration_min ?? 0, log.hold_sec ?? 0];
+    if (score[0] === 0 && !score[1]) continue;
     const current = best.get(log.exercise_id);
     const better =
       !current ||
@@ -348,7 +410,9 @@ export function groupByDate(logs: LogWithExercise[]) {
       list.push(l);
       byExercise.set(key, list);
     }
-    const groups = byCategory([...byExercise.entries()], ([, sets]) => sets[0]!.exercises);
+    const groups = byCategory([...byExercise.entries()], ([, sets]) => ({
+      category: logCategory(sets[0]!),
+    }));
     return {
       date,
       exercises: groups
@@ -357,7 +421,7 @@ export function groupByDate(logs: LogWithExercise[]) {
           key,
           name: sets[0]!.exercises.name,
           type: sets[0]!.exercises.log_type,
-          category: categoryOf(sets[0]!.exercises),
+          category: logCategory(sets[0]!),
           self: sets[0]!.source === 'self',
           byTrainer: sets.some((x) => x.logged_by != null && x.logged_by !== x.client_id),
           sets: sets.sort((a, b) => a.set_number - b.set_number),

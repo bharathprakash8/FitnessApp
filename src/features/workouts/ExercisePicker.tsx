@@ -222,7 +222,12 @@ function Picker({
       void toast({ message: t('Added to your library'), duration: 1500, position: 'top' });
       onPick(saved);
     } catch {
-      void toast({ message: t('Could not save'), duration: 2500, color: 'danger', position: 'top' });
+      void toast({
+        message: t('Could not save'),
+        duration: 2500,
+        color: 'danger',
+        position: 'top',
+      });
     }
   }
 }

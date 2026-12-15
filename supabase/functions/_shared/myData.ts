@@ -227,6 +227,7 @@ interface LogRow {
   weight_kg: number | null;
   duration_min: number | null;
   machine_kcal: number | null;
+  hold_sec: number | null;
   exercises: { name: string; log_type: string; muscle_group: string | null } | null;
 }
 
@@ -235,7 +236,7 @@ export async function workoutDays(db: SupabaseClient, me: Me, from: string, to: 
   const { data, error } = await db
     .from('workout_logs')
     .select(
-      'performed_on, set_number, reps, weight_kg, duration_min, machine_kcal, exercises(name, log_type, muscle_group)',
+      'performed_on, set_number, reps, weight_kg, duration_min, machine_kcal, hold_sec, exercises(name, log_type, muscle_group)',
     )
     .eq('client_id', me.id)
     .gte('performed_on', from)
@@ -252,12 +253,16 @@ export async function workoutDays(db: SupabaseClient, me: Me, from: string, to: 
     byEx.set(name, sets);
     const kg = Number(l.weight_kg ?? 0);
     const min = Number(l.duration_min ?? 0);
+    const hold = l.hold_sec ? `${l.hold_sec} s hold` : '';
     sets.push(
       min
         ? `${min} min${l.machine_kcal ? ` (${l.machine_kcal} kcal on machine)` : ''}`
-        : kg
-          ? `${kg} kg × ${l.reps ?? '?'}`
-          : `${l.reps ?? '?'} reps`,
+        : hold && l.reps == null
+          ? kg
+            ? `${kg} kg · ${hold}`
+            : hold
+          : (kg ? `${kg} kg × ${l.reps ?? '?'}` : `${l.reps ?? '?'} reps`) +
+            (hold ? ` + ${hold}` : ''),
     );
   }
   return [...days.entries()]

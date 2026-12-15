@@ -5,9 +5,11 @@ import {
   formatRest,
   formatSet,
   groupByDate,
+  lastChosenCategory,
   nextDay,
   personalBests,
   prescription,
+  setKindOf,
   todaysWorkout,
   weekStart,
   weekView,
@@ -166,6 +168,8 @@ const wlog = (o: Partial<LogWithExercise> & { ex: string; type: string; cat?: st
     reps: o.reps ?? null,
     weight_kg: o.weight_kg ?? null,
     duration_min: o.duration_min ?? null,
+    hold_sec: o.hold_sec ?? null,
+    category: o.category ?? null,
     source: o.source ?? 'plan',
     logged_by: o.logged_by ?? null,
     exercises: { name: o.ex, log_type: o.type, category: o.cat ?? 'workout' },
@@ -205,5 +209,50 @@ describe('history', () => {
     const squat = groups[0]!.exercises[1]!;
     expect(squat.sets.map((s) => s.set_number)).toEqual([1, 2]);
     expect(squat.byTrainer).toBe(true);
+  });
+});
+
+describe('mixed sets and exercise type', () => {
+  test('reps, hold, reps + hold and minutes in one exercise', () => {
+    const f = (o: object, type: string) =>
+      formatSet({ reps: null, weight_kg: null, duration_min: null, ...o }, type);
+    expect(f({ hold_sec: 30 }, 'bodyweight')).toBe('30 s hold');
+    expect(f({ reps: 10, hold_sec: 20 }, 'bodyweight')).toBe('10 reps + 20 s hold');
+    expect(f({ reps: 8, weight_kg: 20, hold_sec: 5 }, 'weights')).toBe('20 kg × 8 + 5 s hold');
+    expect(f({ weight_kg: 20, hold_sec: 90 }, 'weights')).toBe('20 kg · 1 min 30 s hold');
+    expect(f({ hold_sec: 45 }, 'timed')).toBe('45 s hold');
+    expect(setKindOf({ reps: 10, duration_min: null, hold_sec: null }, 'bodyweight')).toBe('reps');
+    expect(setKindOf({ reps: null, duration_min: null, hold_sec: 30 }, 'timed')).toBe('hold');
+    expect(setKindOf({ reps: 5, duration_min: null, hold_sec: 30 }, 'weights')).toBe('reps_hold');
+    expect(setKindOf({ reps: null, duration_min: 2, hold_sec: null }, 'timed')).toBe('minutes');
+  });
+
+  test('a hold-only set counts as a personal best', () => {
+    const bests = personalBests([
+      wlog({ ex: 'Wall sit', type: 'bodyweight', hold_sec: 40 }),
+      wlog({ ex: 'Wall sit', type: 'bodyweight', hold_sec: 60, performed_on: MON }),
+    ]);
+    expect(bests.map((b) => b.text)).toEqual(['1 min hold']);
+  });
+
+  test('type chosen while logging: history and next time', () => {
+    const logs = [
+      wlog({
+        ex: 'Jumping jacks',
+        type: 'timed',
+        cat: 'cardio',
+        category: 'workout',
+        logged_by: 't',
+      }),
+      wlog({ ex: 'Squat', type: 'weights', weight_kg: 40, reps: 5 }),
+    ];
+    const g = groupByDate(logs)[0]!;
+    expect(g.exercises.map((e) => `${e.name}:${e.category}`)).toEqual([
+      'Jumping jacks:workout',
+      'Squat:workout',
+    ]);
+    const ex = { id: 'Jumping jacks', category: 'cardio' };
+    expect(lastChosenCategory(logs, ex, 't')).toBe('workout');
+    expect(lastChosenCategory(logs, ex, 'someone else')).toBe('cardio');
   });
 });
