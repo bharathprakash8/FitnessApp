@@ -127,7 +127,9 @@ function Editor({ week }: { week: WeekPlanFull }) {
     const createNew = () =>
       void alert({
         header: t('New workout'),
-        inputs: [{ name: 'v', placeholder: t('e.g. Chest & triceps'), attributes: { maxlength: 60 } }],
+        inputs: [
+          { name: 'v', placeholder: t('e.g. Chest & triceps'), attributes: { maxlength: 60 } },
+        ],
         buttons: [
           { text: t('Cancel'), role: 'cancel' },
           {
@@ -206,7 +208,9 @@ function Editor({ week }: { week: WeekPlanFull }) {
     });
   }
 
-  const names = new Map((clients.data ?? []).map((c) => [c.profile.id, c.profile.full_name || c.profile.email]));
+  const names = new Map(
+    (clients.data ?? []).map((c) => [c.profile.id, c.profile.full_name || c.profile.email]),
+  );
   const following = (followers.data ?? []).map((id) =>
     id === profile?.id ? t('You') : (names.get(id) ?? t('Someone')),
   );
@@ -270,7 +274,9 @@ function Editor({ week }: { week: WeekPlanFull }) {
         {t('Assign to clients')}
       </IonButton>
       {following.length > 0 && (
-        <p className="workout-muted">{t('Following it now: {names}', { names: following.join(', ') })}</p>
+        <p className="workout-muted">
+          {t('Following it now: {names}', { names: following.join(', ') })}
+        </p>
       )}
 
       {week.week_plan_days.length > 0 && (

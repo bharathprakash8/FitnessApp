@@ -41,7 +41,6 @@ import './workouts.css';
 
 type Segment = 'weeks' | 'workouts';
 
-
 /** Trainer → Workouts tab: weekly plans and the workouts they are made of. */
 export function TrainerWorkoutsPage() {
   const t = useT();
@@ -85,7 +84,11 @@ export function TrainerWorkoutsPage() {
                 router.push(isWeek ? `/trainer/weeks/${id}` : `/trainer/workouts/${id}`);
               })
               .catch(() =>
-                toast({ message: t('Could not create it. Try again.'), duration: 2500, color: 'danger' }),
+                toast({
+                  message: t('Could not create it. Try again.'),
+                  duration: 2500,
+                  color: 'danger',
+                }),
               );
             return true;
           },
@@ -182,7 +185,9 @@ export function TrainerWorkoutsPage() {
         ) : (templates.data ?? []).length === 0 ? (
           <IonText color="medium">
             <p className="ion-padding ion-text-center">
-              {t('No workouts yet. Tap + to group exercises into a workout, e.g. "Chest & triceps".')}
+              {t(
+                'No workouts yet. Tap + to group exercises into a workout, e.g. "Chest & triceps".',
+              )}
             </p>
           </IonText>
         ) : (

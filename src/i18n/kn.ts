@@ -1500,4 +1500,9 @@ export const kn: Record<string, string> = {
   'Muscles this workout works': 'ಈ ವ್ಯಾಯಾಮ ಕೆಲಸ ಮಾಡಿಸುವ ಸ್ನಾಯುಗಳು',
   'Workout name': 'ವ್ಯಾಯಾಮದ ಹೆಸರು',
   'Save name and notes': 'ಹೆಸರು ಮತ್ತು ಟಿಪ್ಪಣಿ ಉಳಿಸಿ',
+  // Set kinds and exercise type while logging (15 Dec 2026)
+  Hold: 'ಹಿಡಿದಿಡಿ',
+  'Reps + hold': 'ರೆಪ್ಸ್ + ಹಿಡಿದಿಡಿ',
+  'Hold (sec)': 'ಹಿಡಿದಿಡಿ (ಸೆಕೆಂಡ್)',
+  'Enter the hold time in seconds (1–3,600)': 'ಹಿಡಿದಿಡುವ ಸಮಯವನ್ನು ಸೆಕೆಂಡುಗಳಲ್ಲಿ ನಮೂದಿಸಿ (1–3,600)',
 };

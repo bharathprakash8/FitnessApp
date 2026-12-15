@@ -147,7 +147,10 @@ export function relativeIntensity(load: Record<MuscleKey, number>): Record<Muscl
 }
 
 /** "Chest, Triceps" from an exercise's main muscles. */
-export function muscleNames(keys: string[] | null | undefined, t: (s: string) => string = (s) => s) {
+export function muscleNames(
+  keys: string[] | null | undefined,
+  t: (s: string) => string = (s) => s,
+) {
   return (keys ?? [])
     .filter(isKey)
     .map((k) => t(MUSCLE_LABELS[k]))

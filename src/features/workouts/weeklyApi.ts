@@ -2,18 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { TablesInsert, TablesUpdate } from '../../lib/database.types';
 import { supabase } from '../../lib/supabase';
-import type {
-  Place,
-  TemplateExerciseFull,
-  WeekPlanFull,
-  WorkoutTemplateFull,
-} from './model';
+import type { Place, TemplateExerciseFull, WeekPlanFull, WorkoutTemplateFull } from './model';
 
 /**
  * Trainer's library: workouts (groups of exercises) and weekly plans (Mon..Sun of workouts).
  * Assigning a weekly plan gives each client their own copy (assign_week_plan in the database).
  */
-export const templatesKey = (trainerId: string | undefined) => ['workout-templates', trainerId] as const;
+export const templatesKey = (trainerId: string | undefined) =>
+  ['workout-templates', trainerId] as const;
 export const templateKey = (id: string | undefined) => ['workout-template', id] as const;
 export const weekPlansKey = (trainerId: string | undefined) => ['week-plans', trainerId] as const;
 export const weekPlanKey = (id: string | undefined) => ['week-plan', id] as const;
@@ -109,7 +105,8 @@ export const templateApi = {
         .update({ ...fields, updated_at: new Date().toISOString() })
         .eq('id', id),
     ),
-  remove: async (id: string) => check(await supabase.from('workout_templates').delete().eq('id', id)),
+  remove: async (id: string) =>
+    check(await supabase.from('workout_templates').delete().eq('id', id)),
   addExercise: async (row: TablesInsert<'workout_template_exercises'>) =>
     check(await supabase.from('workout_template_exercises').insert(row)),
   updateExercise: async (id: string, fields: TablesUpdate<'workout_template_exercises'>) =>
@@ -118,7 +115,11 @@ export const templateApi = {
     check(await supabase.from('workout_template_exercises').delete().eq('id', id)),
 
   async duplicate(t: WorkoutTemplateFull, trainerId: string): Promise<string> {
-    const id = await templateApi.create(trainerId, `${t.name} (copy)`.slice(0, 60), t.place as Place);
+    const id = await templateApi.create(
+      trainerId,
+      `${t.name} (copy)`.slice(0, 60),
+      t.place as Place,
+    );
     if (t.notes) await templateApi.update(id, { notes: t.notes });
     if (t.workout_template_exercises.length) {
       check(
@@ -202,7 +203,8 @@ export const weekPlanApi = {
         sort_order: sortOrder,
       }),
     ),
-  removeDay: async (id: string) => check(await supabase.from('week_plan_days').delete().eq('id', id)),
+  removeDay: async (id: string) =>
+    check(await supabase.from('week_plan_days').delete().eq('id', id)),
 
   async duplicate(w: WeekPlanFull, trainerId: string): Promise<string> {
     const id = await weekPlanApi.create(trainerId, `${w.name} (copy)`.slice(0, 80));

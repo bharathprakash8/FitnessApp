@@ -37,7 +37,12 @@ import { useAuth } from '../auth/useAuth';
 import { useExercises } from './api';
 import { ExercisePicker } from './ExercisePicker';
 import { homeFriendly, PLACE_LABEL } from './library';
-import { prescription, type Place, type TemplateExerciseFull, type WorkoutTemplateFull } from './model';
+import {
+  prescription,
+  type Place,
+  type TemplateExerciseFull,
+  type WorkoutTemplateFull,
+} from './model';
 import { MusclePreview } from './MuscleMap';
 import { muscleNames, plannedLoad } from './muscles';
 import { PlanExerciseEditor, type PlanExerciseFields } from './PlanExerciseEditor';
@@ -119,7 +124,8 @@ function Editor({ template }: { template: WorkoutTemplateFull }) {
     order.splice(i, 1);
     order.splice(i + dir, 0, a.id);
     run(async () => {
-      for (const [idx, xid] of order.entries()) await templateApi.updateExercise(xid, { sort_order: idx });
+      for (const [idx, xid] of order.entries())
+        await templateApi.updateExercise(xid, { sort_order: idx });
     });
   }
 
@@ -197,7 +203,9 @@ function Editor({ template }: { template: WorkoutTemplateFull }) {
 
       {gymOnly.length > 0 && (
         <p className="workout-rest">
-          {t('Needs gym equipment: {names}', { names: gymOnly.map((x) => x.exercises.name).join(', ') })}
+          {t('Needs gym equipment: {names}', {
+            names: gymOnly.map((x) => x.exercises.name).join(', '),
+          })}
         </p>
       )}
 
@@ -298,11 +306,19 @@ function Editor({ template }: { template: WorkoutTemplateFull }) {
         onClose={() => setEditing(null)}
         onSave={(fields: PlanExerciseFields) => {
           const x = editing;
-          if (x) run(() => templateApi.updateExercise(x.id, fields), () => setEditing(null));
+          if (x)
+            run(
+              () => templateApi.updateExercise(x.id, fields),
+              () => setEditing(null),
+            );
         }}
         onRemove={() => {
           const x = editing;
-          if (x) run(() => templateApi.removeExercise(x.id), () => setEditing(null));
+          if (x)
+            run(
+              () => templateApi.removeExercise(x.id),
+              () => setEditing(null),
+            );
         }}
       />
     </>
@@ -340,7 +356,10 @@ function Details({
         onIonInput={(e) => setNotes(String(e.detail.value ?? ''))}
       />
       {dirty && name.trim() && (
-        <IonButton size="small" onClick={() => onSave({ name: name.trim(), notes: notes.trim() || null })}>
+        <IonButton
+          size="small"
+          onClick={() => onSave({ name: name.trim(), notes: notes.trim() || null })}
+        >
           {t('Save name and notes')}
         </IonButton>
       )}

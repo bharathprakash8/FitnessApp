@@ -100,13 +100,14 @@
 
 .workout-log-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: 8px;
   margin-top: 8px;
 }
 
 .workout-log-row ion-input {
-  flex: 1;
+  flex: 1 1 72px;
   min-width: 0;
 }
 
@@ -211,6 +212,17 @@
 /* Timed exercise: count in minutes or reps */
 .workout-count-by {
   margin: 4px 0 2px;
+}
+
+.workout-count-by ion-segment-button {
+  min-width: 0;
+  font-size: 0.8rem;
+}
+
+.workout-type-select {
+  margin: 0 16px 4px;
+  width: auto;
+  max-width: 220px;
 }
 
 .workout-editing {

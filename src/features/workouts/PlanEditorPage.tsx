@@ -126,24 +126,27 @@ function Editor({ plan }: { plan: PlanFull }) {
       );
       return;
     }
-    pickWeekday(tx('Which day?'), (weekday) =>
-      void sheet({
-        header: tx('Workout for {day}', { day: tx(WEEKDAY_LONG[weekday]!) }),
-        buttons: [
-          ...(templates.data ?? []).map((tpl) => ({
-            text: tpl.name,
-            handler: () => run(() => planApi.addDayFromTemplate(plan.id, nextIndex(), weekday, tpl)),
-          })),
-          {
-            text: tx('Empty workout (add exercises yourself)'),
-            handler: () =>
-              askText(tx('Workout name'), tx('Workout'), (title) =>
-                run(() => planApi.addDay(plan.id, nextIndex(), title, weekday)),
-              ),
-          },
-          { text: tx('Cancel'), role: 'cancel' },
-        ],
-      }),
+    pickWeekday(
+      tx('Which day?'),
+      (weekday) =>
+        void sheet({
+          header: tx('Workout for {day}', { day: tx(WEEKDAY_LONG[weekday]!) }),
+          buttons: [
+            ...(templates.data ?? []).map((tpl) => ({
+              text: tpl.name,
+              handler: () =>
+                run(() => planApi.addDayFromTemplate(plan.id, nextIndex(), weekday, tpl)),
+            })),
+            {
+              text: tx('Empty workout (add exercises yourself)'),
+              handler: () =>
+                askText(tx('Workout name'), tx('Workout'), (title) =>
+                  run(() => planApi.addDay(plan.id, nextIndex(), title, weekday)),
+                ),
+            },
+            { text: tx('Cancel'), role: 'cancel' },
+          ],
+        }),
     );
   }
 
@@ -313,9 +316,7 @@ function Editor({ plan }: { plan: PlanFull }) {
       {plan.client_id ? (
         <IonText color="medium">
           <p className="workout-note" style={{ margin: '12px 0' }}>
-            {tx(
-              "This is this person's own copy. Changes here affect only them, not your library.",
-            )}
+            {tx("This is this person's own copy. Changes here affect only them, not your library.")}
           </p>
         </IonText>
       ) : (

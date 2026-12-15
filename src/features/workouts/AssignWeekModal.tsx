@@ -48,7 +48,9 @@ export function AssignWeekModal({
           </IonButtons>
         </IonToolbar>
       </IonHeader>
-      <IonContent className="ion-padding">{isOpen && <Picker week={week} onDone={onClose} />}</IonContent>
+      <IonContent className="ion-padding">
+        {isOpen && <Picker week={week} onDone={onClose} />}
+      </IonContent>
     </IonModal>
   );
 }
@@ -93,7 +95,12 @@ function Picker({ week, onDone }: { week: WeekPlanFull; onDone: () => void }) {
       void toast({ message: t('Weekly plan assigned'), duration: 1800, position: 'top' });
       onDone();
     } catch {
-      void toast({ message: t('Could not assign. Try again.'), duration: 2500, color: 'danger', position: 'top' });
+      void toast({
+        message: t('Could not assign. Try again.'),
+        duration: 2500,
+        color: 'danger',
+        position: 'top',
+      });
     }
   }
 
@@ -111,7 +118,9 @@ function Picker({ week, onDone }: { week: WeekPlanFull; onDone: () => void }) {
             {name}
             {(setup || current.has(p.id) || warn) && (
               <p>
-                {[setup, current.has(p.id) ? t('on this plan now') : null].filter(Boolean).join(' · ')}
+                {[setup, current.has(p.id) ? t('on this plan now') : null]
+                  .filter(Boolean)
+                  .join(' · ')}
                 {warn && (
                   <IonText color="warning">
                     {' '}
@@ -131,7 +140,7 @@ function Picker({ week, onDone }: { week: WeekPlanFull; onDone: () => void }) {
       <IonText color="medium">
         <p className="workout-note">
           {t(
-            "Each person gets their own copy, which you can change for them later. It replaces their current plan; their history is kept.",
+            'Each person gets their own copy, which you can change for them later. It replaces their current plan; their history is kept.',
           )}
         </p>
       </IonText>
@@ -148,7 +157,9 @@ function Picker({ week, onDone }: { week: WeekPlanFull; onDone: () => void }) {
           value={start}
           onIonChange={(e) => setStart(String(e.detail.value))}
         >
-          <IonSelectOption value={today}>{t('Today')} ({formatDate(today)})</IonSelectOption>
+          <IonSelectOption value={today}>
+            {t('Today')} ({formatDate(today)})
+          </IonSelectOption>
           <IonSelectOption value={nextMonday}>
             {t('Next Monday')} ({formatDate(nextMonday)})
           </IonSelectOption>
