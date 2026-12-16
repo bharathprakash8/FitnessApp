@@ -44,3 +44,15 @@ PKCE and `resource` → consent page address → approve as the owner's client a
 (client_id claim) → MCP tools → refresh token → Disconnect → MCP answers 401; test client deleted.
 Signed-out visit to the consent page goes to /login and remembers the consent address.
 **Not yet tried from inside the real ChatGPT or Claude apps.**
+
+## Second address for apps that look at the domain root (16 Dec 2026)
+
+Meta Muse (and other strict apps) look for sign-in details at
+`/.well-known/oauth-protected-resource/functions/v1/mcp` on the supabase.co root, which
+Supabase's gateway answers with "No API key found in request". We can't serve files there, so
+the connector is also at **https://fitcoach-ten-nu.vercel.app/mcp** (`vercel.json` rewrites
+`/mcp` → the function with `?via=web`, plus `/.well-known/oauth-protected-resource[/mcp]`,
+`/.well-known/oauth-authorization-server` and `/.well-known/openid-configuration`). With
+`via=web` the function names the Vercel address as the resource. Sign-in itself still runs on
+Supabase Auth. Use the Vercel address in Muse; the supabase.co address keeps working for
+Claude/ChatGPT. Checked 16 Dec: signed-in initialize + tools/list return 200 on both.

@@ -30,8 +30,27 @@ import {
 import { addDays } from '../_shared/util.ts';
 
 const BASE = Deno.env.get('SUPABASE_URL')!.replace(/\/$/, '');
-const RESOURCE = `${BASE}/functions/v1/mcp`;
-const METADATA_URL = `${RESOURCE}/.well-known/oauth-protected-resource`;
+const APP_URL = (Deno.env.get('APP_URL') ?? 'https://fitcoach-ten-nu.vercel.app').replace(/\/$/, '');
+// Two public addresses for the same connector:
+//   https://<project>.supabase.co/functions/v1/mcp  (direct)
+//   https://fitcoach-ten-nu.vercel.app/mcp          (Vercel rewrite adds ?via=web)
+// The web one exists because some apps (Meta Muse) look for sign-in details at the domain root
+// (/.well-known/oauth-protected-resource/...), which Supabase's gateway refuses ("No API key").
+// We own the Vercel domain's root, so every discovery address answers there.
+interface Where {
+  resource: string;
+  metadata: string;
+}
+function where(req: Request): Where {
+  if (new URL(req.url).searchParams.get('via') === 'web') {
+    return {
+      resource: `${APP_URL}/mcp`,
+      metadata: `${APP_URL}/.well-known/oauth-protected-resource/mcp`,
+    };
+  }
+  const resource = `${BASE}/functions/v1/mcp`;
+  return { resource, metadata: `${resource}/.well-known/oauth-protected-resource` };
+}
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const MAX_AI_MEALS_PER_DAY = 25;
 
@@ -482,12 +501,12 @@ const reply = (status: number, body: unknown, extra: Record<string, string> = {}
     headers: { ...MCP_CORS, 'Content-Type': 'application/json', ...extra },
   });
 
-const unauthorized = (why: string) =>
+const unauthorized = (why: string, at: Where) =>
   reply(
     401,
     { error: 'unauthorized', error_description: 'Connect FitCoach and sign in first.' },
     {
-      'WWW-Authenticate': `Bearer resource_metadata="${METADATA_URL}"${why === 'missing token' ? '' : ', error="invalid_token"'}`,
+      'WWW-Authenticate': `Bearer resource_metadata="${at.metadata}"${why === 'missing token' ? '' : ', error="invalid_token"'}`,
     },
   );
 
@@ -507,7 +526,7 @@ async function mcp(req: Request) {
             error: 'forbidden',
             error_description: 'This FitCoach account cannot be connected.',
           })
-        : unauthorized(err.message);
+        : unauthorized(err.message, where(req));
     }
     throw err;
   }
@@ -563,7 +582,7 @@ Deno.serve(async (req) => {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: MCP_CORS });
     if (path.endsWith('/.well-known/oauth-protected-resource')) {
       return reply(200, {
-        resource: RESOURCE,
+        resource: where(req).resource,
         authorization_servers: [`${BASE}/auth/v1`],
         bearer_methods_supported: ['header'],
         resource_name: 'FitCoach',
