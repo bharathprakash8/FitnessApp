@@ -1,14 +1,17 @@
-# Weekly backup of the database (and the photos), ENCRYPTED before it is stored – this
-# repository is public, so nothing readable may be uploaded. Restore: docs/backup-restore.md.
+# Daily backup of the database and weekly backup of the photos, ENCRYPTED before they are stored –
+# this repository is public, so nothing readable may be uploaded. A second encrypted copy goes to
+# the owner's Google Drive. Restore: docs/backup-restore.md.
 #
 # Repository secrets (Settings → Secrets and variables → Actions):
 #   BACKUP_PASSPHRASE          long passphrase that encrypts the backups – keep a copy safe!
 #   SUPABASE_SERVICE_ROLE_KEY  reads all tables, login accounts and photos (server-side only)
-name: Weekly backup
+#   DRIVE_CLIENT_ID, DRIVE_CLIENT_SECRET, DRIVE_REFRESH_TOKEN  set by scripts/connect-drive.mjs
+name: Backup
 
 on:
   schedule:
-    - cron: '30 18 * * 0' # Sunday 18:30 UTC = Monday 00:00 IST
+    - cron: '30 18 * * 1-6' # 18:30 UTC = 00:00 IST: database only
+    - cron: '30 18 * * 0' # Sunday 18:30 UTC = Monday 00:00 IST: database and photos
   workflow_dispatch:
 
 permissions:
@@ -62,7 +65,20 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
+      - name: Second copy in Google Drive
+        env:
+          DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+        run: |
+          if [ -z "$DRIVE_REFRESH_TOKEN" ]; then
+            echo "::warning::Google Drive is not connected yet - only the GitHub copy was saved."
+            exit 0
+          fi
+          node scripts/drive-upload.mjs "fitcoach-db-$STAMP.tar.gz.gpg" fitcoach-db- 90
+
   photos:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '30 18 * * 0'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -104,3 +120,16 @@ jobs:
           path: fitcoach-photos-*.tar.gz.gpg
           retention-days: 35
           if-no-files-found: error
+
+      - name: Second copy in Google Drive
+        if: steps.download.outputs.skip != 'true'
+        env:
+          DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+        run: |
+          if [ -z "$DRIVE_REFRESH_TOKEN" ]; then
+            echo "::warning::Google Drive is not connected yet - only the GitHub copy was saved."
+            exit 0
+          fi
+          node scripts/drive-upload.mjs "fitcoach-photos-$STAMP.tar.gz.gpg" fitcoach-photos- 35
