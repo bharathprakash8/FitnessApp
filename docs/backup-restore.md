@@ -32,36 +32,57 @@ Until it is connected the job saves only the GitHub copy and shows a warning.
 
 - GitHub secrets `SUPABASE_SERVICE_ROLE_KEY` (copied from the Supabase CLI straight into
   GitHub, never displayed) and `BACKUP_PASSPHRASE`.
-- **The passphrase is in `C:\Users\Bharath\FitCoach-keys\backup-passphrase.txt`.** Copy it into
-  your password manager too – without it the backups cannot be opened.
+- **The passphrase is in `C:\Users\Bharath\FitCoach-keys\backup-passphrase.txt`.** The first
+  line is a note, the second line is the passphrase. A copy is kept outside the nidhi@samhithe.in
+  account – without it the backups cannot be opened.
 - First run checked on 19 Oct: decrypted, 27 tables, 17 login accounts, 7 photos.
 
 If the service key is ever changed in Supabase, ask Claude to update the GitHub secret.
 
+## Restore test
+
+GitHub → Actions → **Restore test** → **Run workflow** (about 3 minutes). It takes the newest
+database backup from Google Drive, rebuilds everything on a temporary machine, compares every row
+with the backup, logs in as an admin, a trainer and a client, and runs the privacy (RLS) checks.
+It never touches the live project. Run it now and then, and after big database changes.
+
+First run 25 Dec 2026: passed – 43 tables, 2,908 rows, 14 accounts, all identical.
+
+Not covered by the test: photos, Edge Functions and their secrets, and a real new Supabase project
+(the test uses Supabase's own local version).
+
 ## Restoring (only if something went badly wrong)
 
-Ask Claude to do this with you – it writes data, so it is never done casually. The outline:
+Ask Claude to do this with you. Restore into a **new, empty** Supabase project; the script refuses
+to run in a project that already has login accounts, so it cannot overwrite the live one.
 
-1. Download the artifacts (GitHub → Actions → the run → **Artifacts**), or the same files from
-   Google Drive → **FitCoach backups**, and decrypt:
+1. Get `fitcoach-db-YYYY-MM-DD.tar.gz.gpg` from Google Drive → **FitCoach backups** (or GitHub →
+   Actions → the run → **Artifacts**) and open it. In `backup-passphrase.txt` the first line is
+   only a note: **the passphrase is the second line**.
 
    ```
-   gpg --decrypt fitcoach-db-YYYY-MM-DD.tar.gz.gpg > db.tar.gz
+   gpg --output db.tar.gz --decrypt fitcoach-db-YYYY-MM-DD.tar.gz.gpg
    tar -xzf db.tar.gz
    ```
 
-   This gives `db/tables/*.json`, `db/auth-users.json`, `db/manifest.json` and
-   `db/migrations/`.
+2. Structure: `npx supabase link` to the **new** project, then `npx supabase db push` with the
+   files from `db/migrations`, and `npx supabase config push` for the login settings.
+3. Accounts and data, all or nothing:
 
-2. In a **new, empty** Supabase project (safest): apply the structure with
-   `npx supabase link` + `npx supabase db push` (uses `db/migrations`).
-3. Recreate the login accounts with the same ids from `auth-users.json` (Auth admin API), then
-   load the tables from `db/tables/` in dependency order with the service key (profiles first,
-   then mappings, plans, logs…). Claude writes this script for the exact backup.
-4. Point the app at the project (Vercel `VITE_SUPABASE_*`, Edge Function secrets, deploy the
-   functions), check logins.
-5. Photos: decrypt `fitcoach-photos-…` the same way and upload the folders back into the
-   `progress-photos` / `meal-photos` buckets.
+   ```
+   node scripts/restore-sql.mjs db restore.sql
+   npx supabase db query --linked -f restore.sql
+   ```
+
+   If the file is too big for that command, run it with `psql` and the project's database
+   address. Delete `restore.sql` and `db` afterwards: they hold everyone's data, readable.
+
+4. Not in the backup, set again: the Edge Function secrets (Gemini, Groq, email, Firebase, Google),
+   the two Vault secrets for scheduled jobs (`docs/scheduled-jobs.md`), then deploy the functions.
+   Without the same `GOOGLE_TOKEN_KEY`, trainers must connect Google Calendar again.
+5. Point the app at the new project (Vercel and GitHub `VITE_SUPABASE_*`), check logins. Everyone
+   logs in again with a code; Android phones need a new APK.
+6. Photos: open `fitcoach-photos-…` the same way and upload the folders back into their buckets.
 
 ## Keep-awake job
 
