@@ -1,7 +1,7 @@
 // Downloads every file of the private photo buckets into a folder (used by the weekly
 // backup workflow). Needs SUPABASE_URL and SERVICE_KEY in the environment.
 //   node scripts/backup-photos.mjs <folder>
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 const url = process.env.SUPABASE_URL;
@@ -46,3 +46,7 @@ for (const bucket of ['progress-photos', 'meal-photos']) {
   console.log(`${bucket}: ${files.length} files`);
 }
 console.log(`Downloaded ${count} photos.`);
+// No photos at the moment (meal photos go after 7 days): nothing to back up, not a failure.
+if (count === 0 && process.env.GITHUB_OUTPUT) {
+  appendFileSync(process.env.GITHUB_OUTPUT, 'skip=true\n');
+}
