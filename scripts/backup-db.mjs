@@ -21,9 +21,14 @@ if (tables.length === 0) throw new Error('No tables found – is the service key
 const PAGE = 1000;
 const summary = {};
 for (const table of tables) {
+  // A fixed order, so that no row is skipped or repeated between pages.
+  const pk = Object.entries(spec.definitions[table].properties ?? {})
+    .filter(([, column]) => column.description?.includes('<pk/>'))
+    .map(([column]) => column);
+  const order = pk.length > 0 ? `&order=${pk.join(',')}` : '';
   const rows = [];
   for (let from = 0; ; from += PAGE) {
-    const res = await fetch(`${url}/rest/v1/${table}?select=*`, {
+    const res = await fetch(`${url}/rest/v1/${table}?select=*${order}`, {
       headers: { ...headers, Range: `${from}-${from + PAGE - 1}`, 'Range-Unit': 'items' },
     });
     if (!res.ok) throw new Error(`${table}: HTTP ${res.status}`);

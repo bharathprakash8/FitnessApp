@@ -1,0 +1,84 @@
+# Restore test: takes the newest database backup from Google Drive and rebuilds the whole
+# database on this temporary machine, then compares every row and tries logging in. It never
+# touches the live project (it has no key for it). Started by hand only. The log is public, so
+# only counts are printed and nothing is uploaded. See docs/backup-restore.md.
+name: Restore test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLI: npx -y supabase@2.122.1
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Download the newest backup from Google Drive
+        env:
+          DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+        run: node scripts/drive-download.mjs fitcoach-db- "$RUNNER_TEMP/db.tar.gz.gpg"
+
+      - name: Decrypt
+        env:
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          cd "$RUNNER_TEMP"
+          printf '%s' "$PASS" | gpg --batch --quiet --pinentry-mode loopback --passphrase-fd 0 \
+            -o db.tar.gz --decrypt db.tar.gz.gpg
+          tar -xzf db.tar.gz
+
+      - name: Build an empty copy with the structure from the backup
+        env:
+          SMTP_USER: nobody@example.com
+          SMTP_PASS: unused
+        run: |
+          mkdir -p "$RUNNER_TEMP/copy"
+          cp -r supabase "$RUNNER_TEMP/copy/supabase"
+          rm -rf "$RUNNER_TEMP/copy/supabase/migrations"
+          cp -r "$RUNNER_TEMP/db/migrations" "$RUNNER_TEMP/copy/supabase/migrations"
+          $CLI start --workdir "$RUNNER_TEMP/copy" \
+            -x studio,imgproxy,edge-runtime,logflare,vector,realtime,mailpit,postgres-meta,supavisor \
+            > "$RUNNER_TEMP/start.log" 2>&1 || { tail -40 "$RUNNER_TEMP/start.log"; exit 1; }
+          $CLI status --workdir "$RUNNER_TEMP/copy" -o env 2>/dev/null \
+            | grep -E '^(API_URL|DB_URL|ANON_KEY|SERVICE_ROLE_KEY)=' | tr -d '"' > "$RUNNER_TEMP/copy.env"
+          test "$(wc -l < "$RUNNER_TEMP/copy.env")" = 4
+
+      - name: Restore accounts and tables
+        run: |
+          . "$RUNNER_TEMP/copy.env"
+          node scripts/restore-sql.mjs "$RUNNER_TEMP/db" "$RUNNER_TEMP/restore.sql"
+          # Error texts can quote personal data, so everything in quotes is hidden.
+          run() { psql "$DB_URL" -q -v ON_ERROR_STOP=1 -v VERBOSITY=terse -v SHOW_CONTEXT=never \
+            -f "$1" > /dev/null 2> "$RUNNER_TEMP/err.log"; }
+          run "$RUNNER_TEMP/restore.sql" || { sed 's/"[^"]*"/"..."/g' "$RUNNER_TEMP/err.log"; exit 1; }
+          echo "Restored. Doing it a second time must be refused:"
+          if run "$RUNNER_TEMP/restore.sql"; then echo "It was NOT refused"; exit 1; fi
+          grep -o 'restore: .*' "$RUNNER_TEMP/err.log"
+
+      - name: Compare with the backup and log in
+        run: |
+          . "$RUNNER_TEMP/copy.env"
+          export SUPABASE_URL="$API_URL" SERVICE_KEY="$SERVICE_ROLE_KEY" ANON_KEY
+          node scripts/backup-db.mjs "$RUNNER_TEMP/again" > /dev/null
+          node scripts/restore-check.mjs "$RUNNER_TEMP/db" "$RUNNER_TEMP/again"
+
+      - name: Privacy rules and other parts
+        run: |
+          . "$RUNNER_TEMP/copy.env"
+          psql "$DB_URL" -q -v ON_ERROR_STOP=1 -v VERBOSITY=terse -f supabase/tests/rls_checks.sql \
+            > /dev/null 2> "$RUNNER_TEMP/err.log" || { sed 's/"[^"]*"/"..."/g' "$RUNNER_TEMP/err.log"; exit 1; }
+          echo "Privacy (RLS) checks pass on the restored copy."
+          psql "$DB_URL" -At -c "select 'Photo folder: ' || id from storage.buckets order by 1" \
+            -c "select 'Scheduled job: ' || jobname from cron.job order by 1"
