@@ -14,8 +14,8 @@ started by hand (GitHub → Actions → **Backup** → **Run workflow**).
 
 ## Second copy in Google Drive
 
-Each encrypted file is also saved in the folder **FitCoach backups** in the owner's personal Google
-Drive, with the same 90 / 35 day limits (the app's privacy text promises them). The permission
+Each encrypted file is also saved in the folder **FitCoach backups** in the Google
+Drive of nidhi@samhithe.in, with the same 90 / 35 day limits (the app's privacy text promises them). The permission
 (`drive.file`) reaches only files this job made, nothing else in the Drive. Keep the passphrase
 **out of that Google account**: together they would open everything.
 
@@ -23,7 +23,7 @@ Connect or reconnect (for example after "Google sign-in failed: invalid_grant"):
 
 1. Google Cloud project **fitcoach-be9f6**: Google Drive API enabled, OAuth client of type
    **Desktop app** created, its JSON file downloaded.
-2. `node scripts/connect-drive.mjs`, sign in with the personal Gmail account and allow access.
+2. `node scripts/connect-drive.mjs`, sign in as nidhi@samhithe.in and allow access.
    It stores three GitHub secrets (`DRIVE_*`) without displaying them. Delete the JSON file.
 
 Until it is connected the job saves only the GitHub copy and shows a warning.
